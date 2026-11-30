@@ -3,7 +3,7 @@ var DWTH=[['☀️','맑음'],['⛅','구름 조금'],['☁️','흐림'],['🌧
 var DY=null,REC=null,RECON=false;
 function dyAll(){return ls('diary')||{}}
 function dyLoad(d){var a=dyAll()[d];DY={d:d,w:a?a.w:'',t:a?a.t:'',x:a?a.x:''}}
-function dyLocale(){return {ko:'ko-KR',en:'en-US',vi:'vi-VN',id:'id-ID',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP'}[LANG]||'ko-KR'}
+function dyLocale(){return {ko:'ko-KR',en:'en-US',vi:'vi-VN',id:'id-ID',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',it:'it-IT',tr:'tr-TR',ru:'ru-RU',th:'th-TH',ar:'ar-SA',el:'el-GR',fil:'fil-PH'}[LANG]||'ko-KR'}
 function dyDate(d){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);try{return dt.toLocaleDateString(dyLocale(),{year:'numeric',month:'long',day:'numeric',weekday:'long'})}catch(e){return d}}
 function diaryView(){if(!DY||(SUB.d&&SUB.d!==DY.d))dyLoad(SUB.d||today());
   var all=dyAll(),keys=Object.keys(all).sort().reverse(),isT=DY.d===today();

@@ -13,15 +13,15 @@ function confetti(n){var e=['🎉','⭐','🌸','💚','💛','🎈','✨'];for(
 function buzz(){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 
 /* ---------- 언어: 한국어가 기본, 다른 언어는 TR(화면 글자)과 CT(콘텐츠)에서 찾아요 ---------- */
-var LNAME={ko:'한국어',en:'English',ja:'日本語',zh:'中文',vi:'Tiếng Việt',id:'Bahasa Indonesia',hi:'हिन्दी',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',tr:'Türkçe',ru:'Русский',th:'ไทย',ar:'العربية',el:'Ελληνικά'};
+var LNAME={ko:'한국어',en:'English',ja:'日本語',zh:'中文',vi:'Tiếng Việt',id:'Bahasa Indonesia',hi:'हिन्दी',es:'Español',fr:'Français',de:'Deutsch',pt:'Português',it:'Italiano',tr:'Türkçe',ru:'Русский',th:'ไทย',ar:'العربية',el:'Ελληνικά',fil:'Filipino'};
 var LANGS={ko:'한국어'};Object.keys(LNAME).forEach(function(k){if(window.TR&&TR[k]&&window.CT&&CT[k])LANGS[k]=LNAME[k]});
-var LANG=(function(){var q='';try{q=new URLSearchParams(location.search).get('lang')||''}catch(e){}var s=ls('lang');var n=(navigator.language||'').slice(0,2);
+var LANG=(function(){var q='';try{q=new URLSearchParams(location.search).get('lang')||''}catch(e){}var s=ls('lang');var n=(navigator.language||'').slice(0,2);if(n==='tl'||n==='fi'&&/^fil/i.test(navigator.language||''))n='fil';
   if(LANGS[q])return q;if(LANGS[s])return s;return n==='ko'?'ko':(LANGS[n]?n:'en')})();
-document.documentElement.lang=LANG;
+document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
 function josa(s){if(LANG!=='ko')return s;return s.replace(/(\S)\[([^\]\/]+)\/([^\]]+)\]/g,function(m,ch,a,b){var j=jong(ch);if(a==='으로')return ch+((j>0&&j!==8)?a:b);return ch+(j>0?a:b)})}
 function t(k){var a=arguments,d=LANG!=='ko'&&window.TR&&TR[LANG],s=d&&(k in d)?d[k]:k;return josa(s.replace(/\{(\d)\}/g,function(m,i){return a[+i+1]}))}
 function C(name){return (LANG!=='ko'&&window.CT&&CT[LANG]&&CT[LANG][name])||window[name]}
-function setLang(l){LANG=l;ls('lang',l);document.documentElement.lang=l;STORY=null;MQ=null;DR.topic=null;render()}
+function setLang(l){LANG=l;ls('lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';STORY=null;MQ=null;DR.topic=null;render()}
 function langSel(){return '<select class="lsel" onchange="setLang(this.value)" aria-label="language">'+Object.keys(LANGS).map(function(k){return '<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+LANGS[k]+'</option>'}).join('')+'</select>'}
 function KN(){return t('꼰댕이')}function SN(){return t('꼰순이')}
 
@@ -215,7 +215,7 @@ function storyRead(){var s=STORY,pg=SUB.pg||0,per=2,tot=Math.ceil(s.paras.length
   '<div class="pager"><button class="btn w" style="margin:0" '+(pg?'':'disabled')+' onclick="go(\'story\',{read:1,pg:'+(pg-1)+'})">◀ '+t('앞')+'</button><span>'+(pg+1)+' / '+tot+'</span>'+
   (pg<tot-1?'<button class="btn p" style="margin:0" onclick="go(\'story\',{read:1,pg:'+(pg+1)+'})">'+t('다음')+' ▶</button>':'<button class="btn" style="margin:0" onclick="confetti(20);go(\'story\')">'+t('끝!')+' 🌟</button>')+'</div>'+
   '<button class="btn s" onclick="readAloud()">🔊 '+t('읽어 주기')+'</button><p class="mut" style="text-align:center">'+t('소리가 안 나오면 부모님이 다정하게 읽어 주세요 😊')+'</p>'}
-var VOICE={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN',vi:'vi-VN',id:'id-ID',hi:'hi-IN',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',it:'it-IT',tr:'tr-TR',ru:'ru-RU',th:'th-TH',ar:'ar-SA',el:'el-GR'};
+var VOICE={ko:'ko-KR',en:'en-US',ja:'ja-JP',zh:'zh-CN',vi:'vi-VN',id:'id-ID',hi:'hi-IN',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',it:'it-IT',tr:'tr-TR',ru:'ru-RU',th:'th-TH',ar:'ar-SA',el:'el-GR',fil:'fil-PH'};
 function readAloud(){try{var ss=window.speechSynthesis;if(!ss){toast(t('이 브라우저는 읽어 주기가 안 돼요'));return}ss.cancel();var per=2,pg=SUB.pg||0;
   var u=new SpeechSynthesisUtterance(STORY.paras.slice(pg*per,pg*per+per).join(' '));u.lang=VOICE[LANG]||'en-US';u.rate=.92;u.pitch=1.15;ss.speak(u)}catch(e){toast(t('이 브라우저는 읽어 주기가 안 돼요'))}}
 
