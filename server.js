@@ -16,7 +16,7 @@ function sendBuf(req, res, buf, type, cache) {
 }
 
 const HTML = 'text/html; charset=utf-8';
-const FILES = { '/': ['index.html', HTML], '/index.html': ['index.html', HTML], '/privacy': ['privacy.html', HTML], '/privacy.html': ['privacy.html', HTML], '/terms': ['terms.html', HTML], '/terms.html': ['terms.html', HTML] };
+const FILES = { '/ev.js': ['ev.js', 'application/javascript; charset=utf-8'], '/': ['index.html', HTML], '/index.html': ['index.html', HTML], '/privacy': ['privacy.html', HTML], '/privacy.html': ['privacy.html', HTML], '/terms': ['terms.html', HTML], '/terms.html': ['terms.html', HTML] };
 
 function upEnv(n) { const k = Object.keys(process.env).find(x => x.replace(/[^a-z]/gi, '').toLowerCase() === n); return k ? String(process.env[k]).trim() : '' }
 const IS_TESTNET = !!upEnv('testnet');
@@ -51,6 +51,7 @@ async function uidOf(token) {
   if (c && Date.now() - c.t < 3600e3) { stPi(c.uid); return c.uid }
   const me = await piMe(token); if (!me) return null;
   ME_CACHE.set(token, { uid: me.uid, t: Date.now() }); if (ME_CACHE.size > 5000) ME_CACHE.clear();
+  try { await EVT.seen(me.uid, me.username) } catch (e) {}
   if (me.username) redis(['HSET', P + 'names', me.uid, me.username]).catch(() => {});
   stPi(me.uid); return me.uid;
 }
@@ -69,6 +70,8 @@ async function finishPay(paymentId, txid) {
 }
 // ===== 사장님 통계 =====
 const STATS_KEY = upEnv('statskey') || 'b8d2f61a';
+// 12월 출석·초대 이벤트 (Pi 계정 기준: 어느 아이로든 출석하면 그날 1일)
+const EVT = require('./ev_server.js')({ redis, P, statsKey: STATS_KEY, existed: async uid => !!(Number(await redis(['HEXISTS', P + 'names', uid])) || Number(await redis(['EXISTS', P + 'me:' + uid]))) });
 const stIncr = (k, n) => { const d = kstDay(), c = n == null ? 'INCR' : 'INCRBYFLOAT', a = n == null ? [] : [String(n)]; redis([c, P + 'st:' + k + ':' + d, ...a]).catch(() => {}); redis([c, P + 'st:' + k + ':all', ...a]).catch(() => {}) };
 const stAdd = (k, v) => { const d = kstDay(); redis(['SADD', P + 'st:' + k + ':' + d, v]).catch(() => {}); return redis(['SADD', P + 'st:' + k + ':all', v]).catch(() => 0) };
 const PI_SEEN = new Map();
@@ -95,13 +98,14 @@ http.createServer(async (req, res) => {
       const q = await body(req); const uid = await uidOf(q.token); if (!uid) return J(res, 401, { ok: false });
       const kid = /^(_k[a-z0-9]{1,8})?$/.test(String(q.kid || '')) ? String(q.kid || '') : ''; const mem = uid + ':' + kid;
       const d = kstDay(), ym = d.slice(0, 7), K = P + 'attd:' + ym + ':' + mem;
-      await redis(['SADD', K, d]); redis(['EXPIRE', K, String(86400 * 70)]).catch(() => {});
+      await redis(['SADD', K, d]); redis(['EXPIRE', K, String(86400 * 70)]).catch(() => {}); EVT.att(uid).catch(() => {});
       const days = Number(await redis(['SCARD', K]) || 0);
       await redis(['ZADD', P + 'att:' + ym, String(days), mem]); redis(['EXPIRE', P + 'att:' + ym, String(86400 * 400)]).catch(() => {});
       const nm = String(q.nm || '').replace(/[<>{}\[\]"'&]/g, '').slice(0, 12), av = String(q.av || '🐣').slice(0, 4);
       redis(['HSET', P + 'attn', mem, JSON.stringify({ n: nm, a: av === '📷' ? '🐣' : av })]).catch(() => {});
       return J(res, 200, { ok: true, days });
     }
+    if (url === '/ev') { const q = await body(req); const uid = await uidOf(q.token).catch(() => null); res.setHeader('Cache-Control', 'no-store'); return J(res, 200, await EVT.api(uid, q)) } // 12월 이벤트
     if (url === '/attrank') { // 이번 달 출석 순위 상위 20 + 내 순위 (이름은 일부 가림)
       const q = await body(req); const uid = await uidOf(q.token).catch(() => null);
       const ym = kstDay().slice(0, 7), Z = P + 'att:' + ym, today = +kstDay().slice(8, 10);
@@ -114,6 +118,7 @@ http.createServer(async (req, res) => {
       let me = null; if (mem) { const rk = await redis(['ZREVRANK', Z, mem]); const sc = await redis(['ZSCORE', Z, mem]); if (rk !== null && rk !== undefined) me = { r: +rk + 1, s: +sc } }
       const n = Number(await redis(['ZCARD', Z]) || 0);
       const days = mem ? (await redis(['SMEMBERS', P + 'attd:' + ym + ':' + mem]).catch(() => []) || []) : []; // 이 아이가 이번 달 출석한 날짜 (기기가 바뀌어도 출석 표시 유지)
+      if (uid && days.indexOf(kstDay()) >= 0) EVT.att(uid).catch(() => {});
       return J(res, 200, { ok: true, top, me, n, day: today, ym, days });
     }
     if (url === '/claim') { // 결제로 받은 햇살·특별친구·꾸미기 받아 가기
@@ -152,6 +157,7 @@ http.createServer(async (req, res) => {
     return J(res, 200, { n: ids.length, names: nm.map(mask), db: !!upEnv('upstashredisresturl') });
   }
   if (IS_TESTNET && (url === '/test' || url === '/testpi.html')) { fs.readFile(path.join(__dirname, 'testpi.html'), (e, b) => { res.writeHead(e ? 404 : 200, { 'Content-Type': HTML, 'Cache-Control': 'no-cache' }); res.end(e ? 'Not found' : b) }); return }
+  if (url === '/evadmin') { const h = await EVT.admin(new URL(req.url, 'http://x').searchParams.get('key')); res.writeHead(h ? 200 : 404, { 'Content-Type': HTML, 'Cache-Control': 'no-store' }); return res.end(h || 'Not found') }
   if (url === '/stats') {
     const q = new URL(req.url, 'http://x').searchParams; if (q.get('key') !== STATS_KEY) { res.writeHead(404); return res.end('Not found') }
     const num = async k => Number(await redis(['GET', P + 'st:' + k]) || 0), card = async k => Number(await redis(['SCARD', P + 'st:' + k]) || 0);
