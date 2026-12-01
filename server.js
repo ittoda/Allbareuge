@@ -105,7 +105,7 @@ http.createServer(async (req, res) => {
       redis(['HSET', P + 'attn', mem, JSON.stringify({ n: nm, a: av === '📷' ? '🐣' : av })]).catch(() => {});
       return J(res, 200, { ok: true, days });
     }
-    if (url === '/ev') { const q = await body(req); const uid = await uidOf(q.token).catch(() => null); res.setHeader('Cache-Control', 'no-store'); return J(res, 200, await EVT.api(uid, q)) } // 12월 이벤트
+    if (url === '/ev') { const q = await body(req); const uid = await uidOf(q.token).catch(() => null); if (q.e) { if (uid && (q.e === 'ck' || q.e === 'login')) stIncr(q.e); res.writeHead(204); return res.end() } res.setHeader('Cache-Control', 'no-store'); return J(res, 200, await EVT.api(uid, q)) } // 12월 이벤트 (+ 통계용 {e:'ck'|'login'})
     if (url === '/attrank') { // 이번 달 출석 순위 상위 20 + 내 순위 (이름은 일부 가림)
       const q = await body(req); const uid = await uidOf(q.token).catch(() => null);
       const ym = kstDay().slice(0, 7), Z = P + 'att:' + ym, today = +kstDay().slice(8, 10);
