@@ -37,6 +37,13 @@ function redis(cmd) { // Upstash Redis (UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_R
       let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); res(j.result === undefined ? null : j.result) } catch (e) { res(null) } }) });
     rq.on('error', () => res(null)); rq.on('timeout', () => { rq.destroy(); res(null) }); rq.end(body) });
 }
+function redisGetSafe(key) { // GET 실패(네트워크·타임아웃)와 '기록 없음'을 구분해요 → 실패면 {err:1}
+  const url = upEnv('upstashredisresturl'), tok = upEnv('upstashredisresttoken'); if (!url || !tok) return Promise.resolve({ err: 1 });
+  return new Promise(res => { const u = new URL(url), body = JSON.stringify(['GET', key]);
+    const rq = https.request({ host: u.host, path: u.pathname === '/' ? '/' : u.pathname, method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) }, timeout: 8000 }, r => {
+      let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); if (r.statusCode !== 200 || j.error) return res({ err: 1 }); res({ v: j.result === undefined ? null : j.result }) } catch (e) { res({ err: 1 }) } }) });
+    rq.on('error', () => res({ err: 1 })); rq.on('timeout', () => { rq.destroy(); res({ err: 1 }) }); rq.end(body) });
+}
 function piApi(method, p, data) { // Pi 결제 API (Render 환경변수 PI_API_KEY)
   const key = upEnv('piapikey'); if (!key) return Promise.resolve(null);
   return new Promise(res => { const b = data ? JSON.stringify(data) : '';
@@ -91,7 +98,8 @@ http.createServer(async (req, res) => {
     if (url === '/me') { // {token} 불러오기 · {token, data} 저장
       const q = await body(req, 300000); const uid = await uidOf(q.token); if (!uid) return J(res, 401, { ok: false });
       if (q.data && typeof q.data === 'object') { const r = await redis(['SET', P + 'me:' + uid, JSON.stringify(q.data).slice(0, 250000)]); return J(res, 200, { ok: r === 'OK' }) }
-      const v = await redis(['GET', P + 'me:' + uid]); let data = null; try { data = v ? JSON.parse(v) : null } catch (e) {}
+      const g = await redisGetSafe(P + 'me:' + uid); if (g.err) return J(res, 503, { ok: false, retry: 1 });
+      const v = g.v; let data = null; try { data = v ? JSON.parse(v) : null } catch (e) { return J(res, 503, { ok: false, retry: 1 }) }
       return J(res, 200, { ok: true, data });
     }
     if (url === '/att') { // 출석 기록 {token, kid, nm, av} → 이번 달 출석 일수 (아이별)

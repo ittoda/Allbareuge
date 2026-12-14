@@ -2,13 +2,15 @@
 var SYNC_KEYS=['kid','sb','grow','grows','gcur','gearn','mq','gtok','gprem','gdeco','story','gp_plants','gp_animals','gp_sea','gp_space','math','bday','gck'];
 function piTok(){return window.PI_SESSION&&window.PI_SESSION.token}
 function api(u,d){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-var _cdT=null,_pulling=false;
-function cloudDirty(){if(_pulling||!piTok())return;try{localStorage.setItem('ab_t',JSON.stringify(Date.now()))}catch(e){}clearTimeout(_cdT);_cdT=setTimeout(cloudPush,1500)}
-function cloudPush(){var tk=piTok();if(!tk)return;var ids=kidIds(),d={_t:ls('t')||Date.now(),kids:ids};SYNC_KEYS.forEach(function(k){(KSH[k]?['']:ids).forEach(function(id){var v=lsOf(k,id);if(v!==null)d[k+(KSH[k]?'':id)]=v})});api('/me',{token:tk,data:d})}
-async function cloudPull(){var tk=piTok();if(!tk)return;var r=await api('/me',{token:tk});
+var _cdT=null,_pulling=false,CLOUD_OK=false,_pullT=null; /* CLOUD_OK: 서버 기록을 확실히 불러온 뒤에만 저장(덮어쓰기 방지) */
+function cloudDirty(){if(_pulling||!piTok()||!CLOUD_OK)return;try{localStorage.setItem('ab_t',JSON.stringify(Date.now()))}catch(e){}clearTimeout(_cdT);_cdT=setTimeout(cloudPush,1500)}
+function cloudPush(){var tk=piTok();if(!tk||!CLOUD_OK)return;var ids=kidIds(),d={_t:ls('t')||Date.now(),kids:ids};SYNC_KEYS.forEach(function(k){(KSH[k]?['']:ids).forEach(function(id){var v=lsOf(k,id);if(v!==null)d[k+(KSH[k]?'':id)]=v})});api('/me',{token:tk,data:d})}
+async function cloudPull(){var tk=piTok();if(!tk)return;clearTimeout(_pullT);var r=null;for(var a=0;a<3;a++){if(a)await new Promise(function(z){setTimeout(z,a===1?4000:9000)});r=await api('/me',{token:tk});if(r&&r.ok)break}
+  if(!(r&&r.ok)){_pullT=setTimeout(cloudPull,20000);return} /* 서버가 늦거나 실패하면 절대 덮어쓰지 않고 20초 뒤 다시 불러와요 */
+  CLOUD_OK=true;
   if(r&&r.ok&&r.data&&(r.data._t||0)>(ls('t')||0)){_pulling=true;Object.keys(r.data).forEach(function(k){if(k==='_t')return;try{localStorage.setItem('ab_'+k,JSON.stringify(r.data[k]))}catch(e){}});ls('t',r.data._t);_pulling=false;
-    if(kidIds().indexOf(KSFX)<0){KSFX='';try{localStorage.setItem('ab_kcur','""')}catch(e){}}kidLoad();if(KID&&VIEW==='kid')VIEW='home'}
-  await claim();if(!(r&&r.data))cloudPush()}
+    if(kidIds().indexOf(KSFX)<0){KSFX='';try{localStorage.setItem('ab_kcur','""')}catch(e){}}kidLoad();if(KID&&VIEW==='kid')VIEW='home';try{render()}catch(e){}}
+  await claim();if(!r.data)cloudPush()}
 async function claim(){var tk=piTok();if(!tk)return;var g=await api('/claim',{token:tk});if(!g||!g.ok)return;var ch=false;
   if(g.tok>0){if(GR){GR.tok+=g.tok;grSave()}else ls('gtok',(ls('gtok')||0)+g.tok);ch=true;toast('☀️ '+GU(33,g.tok))}
   if(g.prem&&!ls('gprem')){ls('gprem',1);ch=true}['plants','animals','sea','space'].forEach(function(f){if(g[f]&&!ls('gp_'+f)){ls('gp_'+f,1);ch=true}});if(g.deco&&!ls('gdeco')){ls('gdeco',1);ch=true}
