@@ -50,7 +50,7 @@ var AV=['🐣','🐰','🐻','🦊','🐼','🐯','🦄','🐬','🐶','🐱','�
 function render(){var h='';
   if(!KID&&VIEW!=='kid'&&VIEW!=='cover')VIEW='kid';
   if(VIEW==='cover')h=coverView();else if(VIEW==='kid')h=kidView();else if(VIEW==='home')h=homeView();else if(VIEW==='stamp')h=stampView();
-  else if(VIEW==='story')h=storyView();else if(VIEW==='toon')h=toonView();else if(VIEW==='draw')h=drawView();else if(VIEW==='manner')h=mannerView();else if(VIEW==='grow')h=growView();else if(VIEW==='diary')h=diaryView();else if(VIEW==='att')h=attView();else if(VIEW==='math')h=mathView();else if(VIEW==='week')h=weekView();
+  else if(VIEW==='story')h=storyView();else if(VIEW==='toon')h=toonView();else if(VIEW==='draw')h=drawView();else if(VIEW==='manner')h=mannerView();else if(VIEW==='grow')h=growView();else if(VIEW==='gshop')h=growShopView();else if(VIEW==='diary')h=diaryView();else if(VIEW==='att')h=attView();else if(VIEW==='math')h=mathView();else if(VIEW==='week')h=weekView();
   $('#app').innerHTML=h;if(VIEW==='draw'&&SUB.step==='time')tick();if(window.bdCheck)bdCheck();}
 function logo(center){return '<div class="logo"'+(center?' style="justify-content:center;margin:18px 0 6px"':'')+'>'+twinsLogo()+'<div><h1>all <span>'+t('바르게')+'</span></h1><small>'+t('꼰둥이와 함께 자라는 바른 습관')+'</small></div>'+(center?'':'<div style="margin-left:auto">'+langSel()+'</div>')+'</div>'}
 

@@ -261,6 +261,37 @@ label.f{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
 .pnote{background:linear-gradient(160deg,#fff,#fff6ea)}.pnote h2{font-size:16px;margin:0 0 8px}.pnote.cjk p{word-break:normal}.pnote p{margin:0;font-size:15px;line-height:1.75;color:#3f4a3a;word-break:keep-all}
 
 [dir=rtl] .cv-t,[dir=rtl] .logo h1{direction:ltr;unicode-bidi:isolate}
+
+/* ✨ 꾸미기 가게 */
+.bqban{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:-2px 0 14px;padding:14px 44px 14px 16px;border-radius:var(--r);border:0;cursor:pointer;color:#fff;background:linear-gradient(120deg,#ff7fa8,#b07cff 55%,#4db8f5);box-shadow:0 4px 0 #c45d8a,0 10px 22px -10px #b07cff;overflow:hidden}
+.bqban:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);transform:translateX(-100%);animation:bqShine 3.2s ease-in-out infinite}
+@keyframes bqShine{60%,100%{transform:translateX(100%)}}
+.bqban b{font-size:17px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.15)}.bqban small{font-size:12.5px;opacity:.95;font-weight:700}.bq-ems{font-size:22px;letter-spacing:2px;margin-bottom:2px}.bq-go{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:30px;font-weight:900}
+.bqfit{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:stretch;background:var(--bg);padding:4px 0 10px;margin-bottom:4px}
+.bqfit .gstage{flex:0 0 46%;height:190px;margin:0}.gstage.sm .gground{height:46px}.gstage.sm .gpet{bottom:32px}.gstage.sm .ga.hs{font-size:40px;bottom:26px;right:6px}.gstage.sm .ga.rb{font-size:48px}.gstage.sm .ga{font-size:28px}
+.bqfit-i{flex:1;min-width:0;background:#fff;border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.05)}.bqfit-i small{font-size:12.5px;color:var(--mut);line-height:1.45}.bqfit-i>b{font-size:13px;color:#b07cff}
+.bq-tok{font-size:15px;font-weight:800;background:var(--y2);border-radius:999px;padding:3px 10px;align-self:flex-start}.bq-tok b{font-size:17px}
+.bq-tr{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700}.bq-tr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bq-tr .bq-btn{width:auto;flex:none;margin:0;padding:6px 10px}
+.bq-rs{align-self:flex-start;background:none;border:0;color:var(--mut);font-size:12.5px;text-decoration:underline;padding:2px 0;cursor:pointer}
+.bqtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.bqtabs::-webkit-scrollbar{display:none}.bqtabs button{flex:1 0 auto;border:2px solid #eee6ff;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}.bqtabs button.on{background:#b07cff;border-color:#b07cff;color:#fff}
+.bq-pi{font-size:12.5px;background:#f3ecff;color:#6a3fc0;border-radius:12px;padding:8px 10px;margin:0 0 10px;line-height:1.45}
+.bqgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bqit{position:relative;background:#fff;border:2px solid #f1ecf9;border-radius:18px;padding:12px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.04);transition:transform .15s}.bqit:active{transform:scale(.96)}
+.bqit.on{border-color:var(--g);background:var(--g2)}.bqit.try{border-color:#b07cff;box-shadow:0 0 0 3px #e6d9ff}.bqit.pi{background:linear-gradient(180deg,#faf5ff,#fff)}
+.bq-e{font-size:38px;line-height:1.1}.bqit b{font-size:13px;text-align:center;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}.bqit small{font-size:11.5px;color:var(--mut);font-weight:700}
+.bq-b{position:absolute;top:5px;right:6px;font-style:normal;font-size:11px;font-weight:900;background:#b07cff;color:#fff;border-radius:999px;padding:1px 6px}.bq-b.ok{background:var(--g)}.bq-b.pi{background:#6a3fc0}
+.bq-btn{width:100%;margin-top:4px;border:0;border-radius:12px;padding:8px 4px;font-weight:900;font-size:13px;cursor:pointer}.bq-btn.buy{background:var(--y);color:#5a4300;box-shadow:0 3px 0 #d9a800}.bq-btn.buy.no{background:#f1f1ec;color:#a0a69a;box-shadow:none}.bq-btn.own{background:var(--g);color:#fff;box-shadow:0 3px 0 #3e9a22}.bq-btn.on{background:#fff;color:var(--mut);border:2px solid #e6e6df}.bq-btn.pi{background:linear-gradient(135deg,#8a5cf0,#6a3fc0);color:#fff;box-shadow:0 3px 0 #4e2aa0}
+.ga.bud{left:auto;right:16%;bottom:40px;animation:bob 2.8s .4s ease-in-out infinite}.gstage.sm .ga.bud{right:8%;bottom:26px}
+.ga.dm1{top:8px;right:14px;font-size:44px}.ga.dm2{left:12%;top:34%;font-size:18px;animation:tw 1.8s infinite}.ga.dm3{right:28%;top:48%;font-size:20px;animation:tw 2.2s .6s infinite}.ga.dm4{left:30%;top:18%;font-size:14px;animation:tw 1.5s .3s infinite}
+.ga.pk1{left:4%;bottom:30px;font-size:64px;opacity:.9}.ga.pk2{right:4%;bottom:34px;font-size:46px}.ga.pk3{left:22%;top:16%;font-size:26px;animation:bob 2.6s infinite}.gstage.sm .ga.pk1{font-size:40px;bottom:20px}.gstage.sm .ga.pk2{font-size:30px;bottom:22px}
+.gfxl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.gfxl i{position:absolute;top:-10%;font-style:normal;animation:fxFall 5s linear infinite}
+.gfxl.f_bubble i,.gfxl.f_heart i{top:auto;bottom:-10%;animation-name:fxRise}.gfxl.f_star i{animation-name:fxShoot;animation-duration:3.2s}.gfxl.f_fire i{top:20%;animation-name:fxBurst;animation-duration:2.6s}
+@keyframes fxFall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(18px,330px) rotate(200deg);opacity:.2}}
+@keyframes fxRise{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translate(-14px,-330px) scale(1.1);opacity:0}}
+@keyframes fxShoot{0%{transform:translate(-40px,-10px);opacity:0}10%{opacity:1}60%{opacity:0}100%{transform:translate(160px,160px);opacity:0}}
+@keyframes fxBurst{0%{transform:scale(.2);opacity:0}25%{opacity:1;transform:scale(1.2)}100%{transform:scale(1.6);opacity:0}}
+html:lang(ko) .bqfit-i small,html:lang(ko) .bq-pi,html:lang(ko) .bqit b,html:lang(ko) .bqban small{word-break:keep-all}
+@media (prefers-reduced-motion:reduce){.gfxl i,.bqban:after{animation:none;display:none}}
 </style>
 </head>
 <body>

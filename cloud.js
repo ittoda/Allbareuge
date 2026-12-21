@@ -1,5 +1,5 @@
 /* ---------- Pi 로그인 · 클라우드 저장 · Pi 결제 ---------- */
-var SYNC_KEYS=['kid','sb','mqlog','grow','grows','gcur','gearn','mq','gtok','gprem','gdeco','story','gp_plants','gp_animals','gp_sea','gp_space','math','bday','gck'];
+var SYNC_KEYS=['kid','sb','mqlog','grow','grows','gcur','gearn','mq','gtok','gprem','gdeco','gbq','gbqpi','story','gp_plants','gp_animals','gp_sea','gp_space','math','bday','gck'];
 function piTok(){return window.PI_SESSION&&window.PI_SESSION.token}
 function api(u,d){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 var _cdT=null,_pulling=false,CLOUD_OK=false,_pullT=null; /* CLOUD_OK: 서버 기록을 확실히 불러온 뒤에만 저장(덮어쓰기 방지) */
@@ -14,6 +14,7 @@ async function cloudPull(){var tk=piTok();if(!tk)return;clearTimeout(_pullT);var
 async function claim(){var tk=piTok();if(!tk)return;var g=await api('/claim',{token:tk});if(!g||!g.ok)return;var ch=false;
   if(g.tok>0){if(GR){GR.tok+=g.tok;grSave()}else ls('gtok',(ls('gtok')||0)+g.tok);ch=true;toast('☀️ '+GU(33,g.tok))}
   if(g.prem&&!ls('gprem')){ls('gprem',1);ch=true}['plants','animals','sea','space'].forEach(function(f){if(g[f]&&!ls('gp_'+f)){ls('gp_'+f,1);ch=true}});if(g.deco&&!ls('gdeco')){ls('gdeco',1);ch=true}
+  var bp=ls('gbqpi')||[];Object.keys(g).forEach(function(k){if(k.indexOf('bq_')===0&&g[k]){var id=k.slice(3);if(bp.indexOf(id)<0){bp.push(id);ch=true}}});if(ch)ls('gbqpi',bp);
   if(ch){clearTimeout(_cdT);cloudPush();render()}}
 document.addEventListener('visibilitychange',function(){if(document.hidden&&_cdT){clearTimeout(_cdT);_cdT=null;cloudPush()}});
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
@@ -30,6 +31,15 @@ payPi=function(i){var it=PAY[i];gate(async function(){
   try{Pi.createPayment({amount:it.pi,memo:'All Bareuge: '+it.id,metadata:{item:it.id}},{
     onReadyForServerApproval:function(id){api('/pay/approve',{token:tk,paymentId:id})},
     onReadyForServerCompletion:function(id,tx){api('/pay/complete',{token:tk,paymentId:id,txid:tx}).then(function(r){if(r&&r.ok){claim().then(function(){confetti(40);toast(it.e+' '+GU(59))})}else toast(LU(15))})},
+    onCancel:function(){toast(LU(16))},onError:function(){toast(LU(15))}})}catch(e){toast(LU(15))}})};
+/* 꾸미기 가게 π 아이템 (부모님 확인 뒤 실제 결제 → 서버 확인 → 모든 기기에 복원) */
+bqPay=function(id){var x=BQ_BY[id];if(!x)return;BQTRY[x.s]=id;render();gate(async function(){
+  if(!window.Pi){toast('π '+GU(54));return}
+  if(!piTok()){await withTimeout(window.piLogin(),12000);if(!piTok()){toast('π '+GU(54));return}await cloudPull()}
+  var tk=piTok();
+  try{Pi.createPayment({amount:x.pi,memo:'All Bareuge: '+x.id,metadata:{item:x.id}},{
+    onReadyForServerApproval:function(pid){api('/pay/approve',{token:tk,paymentId:pid})},
+    onReadyForServerCompletion:function(pid,tx){api('/pay/complete',{token:tk,paymentId:pid,txid:tx}).then(function(r){if(r&&r.ok){claim().then(function(){var a=ls('gbqpi')||[];if(a.indexOf(x.id)<0){a.push(x.id);ls('gbqpi',a)}GR.eq=GR.eq||{};GR.eq[x.s]=x.id;delete BQTRY[x.s];grSave();confetti(40);toast(x.e+' '+t('새 아이템을 입혔어요! 🎉'));render()})}else toast(LU(15))})},
     onCancel:function(){toast(LU(16))},onError:function(){toast(LU(15))}})}catch(e){toast(LU(15))}})};
 /* 출석은 통계에 세기 */
 (function(){var c=window.checkIn;window.checkIn=function(){var had=!!ckMap()[today()];var r=c.apply(this,arguments);if(!had&&piTok()){api('/ev',{token:piTok(),e:'ck'});attSend()}return r}})();
