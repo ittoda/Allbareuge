@@ -50,7 +50,7 @@ var AV=['🐣','🐰','🐻','🦊','🐼','🐯','🦄','🐬','🐶','🐱','�
 function render(){var h='';
   if(!KID&&VIEW!=='kid'&&VIEW!=='cover')VIEW='kid';
   if(VIEW==='cover')h=coverView();else if(VIEW==='kid')h=kidView();else if(VIEW==='home')h=homeView();else if(VIEW==='stamp')h=stampView();
-  else if(VIEW==='story')h=storyView();else if(VIEW==='toon')h=toonView();else if(VIEW==='draw')h=drawView();else if(VIEW==='manner')h=mannerView();else if(VIEW==='grow')h=growView();else if(VIEW==='diary')h=diaryView();else if(VIEW==='att')h=attView();else if(VIEW==='math')h=mathView();
+  else if(VIEW==='story')h=storyView();else if(VIEW==='toon')h=toonView();else if(VIEW==='draw')h=drawView();else if(VIEW==='manner')h=mannerView();else if(VIEW==='grow')h=growView();else if(VIEW==='diary')h=diaryView();else if(VIEW==='att')h=attView();else if(VIEW==='math')h=mathView();else if(VIEW==='week')h=weekView();
   $('#app').innerHTML=h;if(VIEW==='draw'&&SUB.step==='time')tick();if(window.bdCheck)bdCheck();}
 function logo(center){return '<div class="logo"'+(center?' style="justify-content:center;margin:18px 0 6px"':'')+'>'+twinsLogo()+'<div><h1>all <span>'+t('바르게')+'</span></h1><small>'+t('꼰둥이와 함께 자라는 바른 습관')+'</small></div>'+(center?'':'<div style="margin-left:auto">'+langSel()+'</div>')+'</div>'}
 
@@ -88,7 +88,8 @@ function kidView(){var k=KID||{name:'',av:'🐣'};
   '<button class="btn" onclick="saveKid()">'+t('시작하기')+' 🌱</button>'+(!KID&&kidIds().length>1?'<button class="btn w" onclick="kidCancel()">'+t('취소')+'</button>':'')+(KID&&KSFX?'<button class="btn w" style="color:#e0567f" onclick="kidDelAsk()">🗑️ '+t('이 아이 프로필 지우기')+'</button>':'')+'</div>'}
 var _av=null,_kn=null,_kb=null;function pickAv(b,a){_av=a;document.querySelectorAll('#kav .chip,.kpc').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
 function avHTML(){var p=ls('photo');return (KID&&KID.av==='📷'&&p)?'<img class="kphoto" src="'+p+'" alt="">':esc((KID&&KID.av!=='📷'&&KID.av)||'🐣')}
-function pickPhoto(){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var S=320,c=document.createElement('canvas');c.width=c.height=S;var m=Math.min(im.width,im.height),x=(im.width-m)/2,y=(im.height-m)/2;c.getContext('2d').drawImage(im,x,y,m,m,0,0,S,S);try{ls('photo',c.toDataURL('image/jpeg',0.82))}catch(e){}var kn=$('#kn');if(kn)_kn=kn.value;var kb=$('#kb');if(kb)_kb=kb.value;_av='📷';render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
+function pickPhoto(){sheet('<h2>'+t('📷 사진을 넣기 전에')+'</h2><p style="line-height:1.65">'+t('사진은 이 폰에만 저장되고 서버로 보내지 않아요. 얼굴 사진 대신 캐릭터를 골라도 괜찮아요.')+'</p><button class="btn" onclick="closeSheet();pickPhoto0()">📷 '+t('사진 고르기')+'</button><button class="btn w" onclick="closeSheet()">'+t('캐릭터로 할게요')+'</button>')}
+function pickPhoto0(){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var S=320,c=document.createElement('canvas');c.width=c.height=S;var m=Math.min(im.width,im.height),x=(im.width-m)/2,y=(im.height-m)/2;c.getContext('2d').drawImage(im,x,y,m,m,0,0,S,S);try{ls('photo',c.toDataURL('image/jpeg',0.82))}catch(e){}var kn=$('#kn');if(kn)_kn=kn.value;var kb=$('#kb');if(kb)_kb=kb.value;_av='📷';render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
 function delPhoto(){try{localStorage.removeItem(lk('photo'))}catch(e){}if(_av==='📷')_av='🐣';if(KID&&KID.av==='📷'){KID.av='🐣';ls('kid',KID)}render()}
 function saveKid(){var n=$('#kn').value.trim().replace(/[<>{}\[\]]/g,'');if(!n){toast(t('아이 이름을 넣어 주세요'));return}
   var bd=($('#kb')&&$('#kb').value)||'';if(!/^\d{4}-\d\d-\d\d$/.test(bd))bd='';KID={name:n,av:_av||(KID&&KID.av)||'🐣'};if(bd)KID.bd=bd;_kn=null;_av=null;_kb=null;ls('kid',KID);go('home')}
@@ -106,8 +107,34 @@ function homeView(){var s=SB,cnt=s?s.stamps.length:0,goal=s?s.goal:10,ti=todayTo
    '<button class="card p" onclick="DY=null;go(\'diary\')"><div class="ic">📔</div><h3>'+t('나의 비밀 일기장')+'</h3><p>'+t('말하면 글씨로 써지는')+'<br>'+t('오늘의 일기')+'</p></button>'+
    '<button class="card g" onclick="MG=null;go(\'math\')"><div class="ic">🧮</div><h3>'+t('엉아들의 시간')+'</h3><p>'+t('덧셈·뺄셈·곱셈 빈칸 채우기')+'<br>'+t('다 하면 졸업장!')+'</p></button>'+
   '</div>'+
-  '<div class="box" style="margin-top:12px;padding:12px 14px"><h2 style="font-size:15px;margin:0 0 4px">👨‍👩‍👧 '+t('부모님께')+'</h2><p class="mut" style="margin:0;line-height:1.5;font-size:12px;word-break:keep-all">'+t('도장은 아이가 약속을 지켰을 때 함께 찍어 주세요. 다 모으면 상장을 사진첩에 저장하거나 인쇄해서 냉장고에 붙여 주세요 😊')+'<br>'+t('그림 퀴즈는 집중력을 높이기 위해 꼭 시간을 정해 놓고 그려 보세요 ⏱️')+'<br>'+t('광고 없이 안심하고 쓰는 앱이에요.')+'</p></div>'+footLinks()}
+  '<div class="box" style="margin-top:12px;padding:12px 14px"><h2 style="font-size:15px;margin:0 0 4px">👨‍👩‍👧 '+t('부모님께')+'</h2><p class="mut" style="margin:0;line-height:1.5;font-size:12px;word-break:keep-all">'+t('도장은 아이가 약속을 지켰을 때 함께 찍어 주세요. 다 모으면 상장을 사진첩에 저장하거나 인쇄해서 냉장고에 붙여 주세요 😊')+'<br>'+t('그림 퀴즈는 집중력을 높이기 위해 꼭 시간을 정해 놓고 그려 보세요 ⏱️')+'<br>'+t('광고 없이 안심하고 쓰는 앱이에요.')+'</p><div class="pbtns"><button class="chip" onclick="go(\'week\')">'+t('📅 이번 주 함께 보기')+'</button><button class="chip" onclick="guardSheet()">'+t('👪 보호자 안내')+'</button><button class="chip" onclick="dataSheet()">'+t('🗂️ 기록은 어디에 저장되나요?')+'</button></div></div>'+footLinks()}
 
+
+/* ---------- 퀴즈 결과 → 부모님 확인 도장 · 이번 주 함께 보기 · 보호자/기록 안내 ---------- */
+function quizStamp(){if(!MQ)return;if(MQ.stamped){toast(t('이 퀴즈 결과로 이미 도장을 받았어요'));return}var ok=MQ.ok,n=MQ.q.length;
+  gate(function(){if(!SB){SB=newSB()}if(SB.stamps.length>=SB.goal){toast(t('도장판이 꽉 찼어요. 새 도장판을 시작해 주세요.'));go('stamp');return}
+    SB.stamps.push({m:t('🐣 예절 퀴즈 {0}/{1}',ok,n),d:today(),s:'🐣',q:1});ls('sb',SB);MQ.stamped=1;buzz();setTimeout(function(){confetti(30)},150);toast(t('도장을 받았어요! 도장판에 쾅 🏅'));
+    go('stamp',{pop:SB.stamps.length-1});if(SB.stamps.length>=SB.goal)setTimeout(function(){confetti(40);toast('🎉 '+t('다 모았어요! 상장을 받아요!'))},700)},t('👪 보호자가 확인하면 도장을 줄 수 있어요.'))}
+function wkStart(off){var d=new Date();d.setHours(0,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+7*(off||0));return d}
+function ymd(d){return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate()}
+function weekView(){var off=SUB.off||0,s0=wkStart(off),days=[],st=(SB&&SB.stamps)||[],lg=ls('mqlog')||[],dy=(window.dyAll?dyAll():{}),loc=(window.dyLocale?dyLocale():'ko-KR');
+  for(var i=0;i<7;i++){var d=new Date(s0);d.setDate(d.getDate()+i);days.push(d)}
+  var tS=0,tQ=0,best=0,tD=0,isNow=off===0,td=today();
+  var rows=days.map(function(d){var k=ymd(d),ss=st.filter(function(x){return x.d===k}),qq=lg.filter(function(x){return x.d===k}),hd=!!dy[k];tS+=ss.length;tQ+=qq.length;qq.forEach(function(x){if(x.ok>best)best=x.ok});if(hd)tD++;
+    var wd='';try{wd=d.toLocaleDateString(loc,{weekday:'short'})}catch(e){wd=String(d.getDay())}
+    return '<div class="wk-r'+(k===td?' today':'')+(k>td?' fut':'')+'"><b>'+esc(wd)+'<small>'+(d.getMonth()+1)+'/'+d.getDate()+'</small></b><span class="wk-s">'+(ss.length?ss.map(function(x){return x.s}).join(''):'<i>·</i>')+'</span><span class="wk-q">'+(qq.length?'🐣 '+Math.max.apply(null,qq.map(function(x){return x.ok}))+'/5':'')+'</span><span class="wk-d">'+(hd?'📔':'')+'</span></div>'}).join('');
+  var e=new Date(s0);e.setDate(e.getDate()+6);
+  var Qs=[t('이번 주에 가장 잘 지킨 약속은 뭐였어?'),t('퀴즈에서 새로 알게 된 예절은 뭐야?'),t('다음 주에는 어떤 약속을 해 볼까?')];
+  return hdr(t('📅 이번 주 함께 보기'))+'<div class="box"><div class="wk-nav"><button class="chip" onclick="go(\'week\',{off:'+(off-1)+'})">◀ '+t('지난주')+'</button><b>'+(s0.getMonth()+1)+'/'+s0.getDate()+' – '+(e.getMonth()+1)+'/'+e.getDate()+'</b><button class="chip" '+(isNow?'disabled':'')+' onclick="go(\'week\',{off:'+(off+1)+'})">'+t('다음 주')+' ▶</button></div>'+
+   '<div class="wk-h"><span></span><span>🏅 '+t('도장')+'</span><span>🐣</span><span>📔</span></div>'+rows+
+   '<div class="wk-sum"><div>🏅 '+t('이번 주 도장 {0}개',tS)+'</div><div>🐣 '+t('예절 퀴즈 {0}번 · 최고 {1}점',tQ,best)+'</div><div>📔 '+t('일기 {0}일',tD)+'</div></div><p class="mut" style="font-size:11.5px;margin:6px 0 0">🔒 '+t('일기 내용은 보여 주지 않고, 쓴 날만 표시해요.')+'</p></div>'+
+   '<div class="box"><h2>'+t('💬 함께 이야기해 봐요')+'</h2>'+Qs.map(function(q){return '<p class="wk-qq">• '+q+'</p>'}).join('')+'</div>'+
+   '<button class="btn" onclick="go(\'stamp\')">🏅 '+t('칭찬 도장판')+'</button><button class="btn w" onclick="go(\'manner\')">🐣 '+t('예절 퀴즈')+'</button>'}
+function guardSheet(){sheet('<h2>'+t('👪 보호자 안내')+'</h2><div class="gs"><b>'+t('🔒 보호자 확인이 필요한 것')+'</b><p>'+t('Pi 결제 · 퀴즈 결과로 도장 주기 · Pi 계정 기록 지우기')+'</p><b>'+t('🧒 아이 혼자 할 수 있는 것')+'</b><p>'+t('예절 퀴즈 · 동화 · 웹툰 · 그림 퀴즈 · 일기 · 수학 · 친구 키우기(토큰) · 도장판 보기')+'</p><b>'+t('💳 Pi 결제는 이렇게 진행돼요')+'</b><p>'+t('① 아이가 아이템을 고르면 ② 보호자 확인 문제가 나오고 ③ 보호자가 풀면 Pi 결제 창이 열려요 ④ 보호자의 Pi 지갑에서 금액을 보고 한 번 더 승인하면 ⑤ 아이템이 들어와요.')+'</p></div><button class="btn" onclick="closeSheet()">'+t('알겠어요')+'</button>')}
+function dataSheet(){sheet('<h2>'+t('🗂️ 기록은 어디에 저장되나요?')+'</h2><div class="gs"><b>'+t('📱 이 폰에만 저장돼요 (서버로 보내지 않아요)')+'</b><p>'+t('일기 · 아이 사진 · 그림 퀴즈 사진')+'</p><b>'+t('☁️ Pi로 로그인하면 내 Pi 계정에도 저장돼요')+'</b><p>'+t('아이 애칭·캐릭터·생일 · 도장판 · 예절 퀴즈 기록 · 친구 키우기 · 동화 · 수학 · 출석 (출석 순위에는 애칭 일부를 가려서 보여 줘요)')+'</p><b>'+t('🧹 브라우저(앱) 데이터를 지우면')+'</b><p>'+t('이 폰에만 있던 일기와 사진은 영구히 사라져요. Pi 계정에 저장된 기록은 다시 Pi로 로그인하면 돌아와요. 로그인하지 않고 썼다면 모든 기록이 사라져요.')+'</p><b>'+t('🗑️ Pi 계정 기록 지우기')+'</b><p>'+t('보호자 확인 후 Pi 계정에 저장된 모든 아이 기록과 이 폰의 기록을 함께 지워요. 지운 기록은 되돌릴 수 없어요. (결제 내역은 Pi 지갑에 남아요)')+'</p></div><button class="btn" style="background:#e0567f;box-shadow:0 4px 0 #b83a5f" onclick="closeSheet();wipeAll()">'+t('🗑️ Pi 계정 기록 지우기')+'</button><button class="btn w" onclick="closeSheet()">'+t('알겠어요')+'</button>')}
+function wipeAll(){gate(function(){if(!confirm(t('정말 모든 기록을 지울까요?')))return;var tk=window.piTok&&piTok(),ids=window.kidIds?kidIds():[''];
+  var done=function(){try{Object.keys(localStorage).forEach(function(k){if(/^ab_/.test(k))localStorage.removeItem(k)})}catch(e){}toast(t('모든 기록을 지웠어요'));setTimeout(function(){location.reload()},900)};
+  if(tk&&window.api){api('/me',{token:tk,wipe:true,kids:ids}).then(done,done)}else done()},t('🗑️ Pi 계정 기록 지우기'))}
 /* ---------- 칭찬 도장판 ---------- */
 var STAMPS=['⭐','🌸','🍀','🐰','💚','🌈','🍓','🐥'];
 function newSB(o){o=o||{};var M=C('MISS');return {missions:o.missions||[M[0],M[1],M[3]],goal:o.goal||10,promise:o.promise||'',parent:o.parent||t('엄마 아빠'),start:today(),stamps:[],done:false}}
@@ -118,7 +145,7 @@ function stampView(){if(!SB||SUB.setup)return stampSetup();var s=SB,n=s.stamps.l
   '<div class="prog"><i style="width:'+Math.min(100,n/s.goal*100)+'%"></i></div><p class="mut" style="margin:6px 0 10px">'+t('{0} / {1}개',n,s.goal)+' · '+(full?t('다 모았어요!')+' 🎉':t('앞으로 {0}개 남았어요',s.goal-n))+'</p>'+
   '<div class="board">'+cells+'</div>'+
   (s.promise?'<div class="promise">🎁 <b>'+t('{0}의 약속',esc(s.parent))+'</b><br>'+t('다 모으면 <b>{0}</b>!',esc(s.promise))+'</div>':'<div class="promise">🎁 '+t('<b>부모님 약속</b>을 아직 안 정했어요. ⚙️ 설정에서 정해 주세요!')+'</div>')+'</div>'+
-  (full?'<button class="btn p" onclick="makeCert()">🏆 '+t('상장 받기')+'</button><button class="btn w" onclick="restartSB()">'+t('새 도장판 시작하기')+'</button>':
+  '<button class="btn w wkb" onclick="go(\'week\')">'+t('📅 이번 주 함께 보기')+'</button>'+(full?'<button class="btn p" onclick="makeCert()">🏆 '+t('상장 받기')+'</button><button class="btn w" onclick="restartSB()">'+t('새 도장판 시작하기')+'</button>':
   '<div class="box"><h2>'+t('오늘 지킨 약속을 눌러요')+'</h2>'+s.missions.map(function(m,i){var c=s.stamps.filter(function(x){return x.m===m}).length;return '<button class="mbtn" onclick="stamp('+i+')">'+esc(m)+'<small>'+t('{0}번',c)+' ✓</small></button>'}).join('')+
   [0,1].map(function(j){var v=(s.extra&&s.extra[j])||'',c=v?s.stamps.filter(function(x){return x.m==='✏️ '+v}).length:0;return '<div class="mx"><input id="mx'+j+'" class="inp" maxlength="20" placeholder="✏️ '+t('기타 약속 (직접 입력)')+'" value="'+esc(v)+'"><button class="chip" onclick="stampX('+j+')">'+(c?t('{0}번',c)+' ✓':'👍 '+t('도장'))+'</button></div>'}).join('')+
   '<p class="mut" style="margin:10px 0 0">👆 '+t('부모님이 확인하고 함께 눌러 주세요')+'</p>'+(n?'<button class="chip" style="margin-top:10px" onclick="undoStamp()">↩︎ '+t('방금 도장 취소')+'</button>':'')+'</div>')}
@@ -305,9 +332,9 @@ function mannerView(){if(!MQ)return hdr('🐣 '+t('아름다운 어린이 되기
   return h}
 function mannerPick(k){if(MQ.ans!==null)return;MQ.ans=k;if(MQ.q[MQ.i].opts[k][1]===1){MQ.ok++;buzz()}render()}
 function mannerNext(){MQ.i++;MQ.ans=null;render();window.scrollTo(0,0)}
-function mannerEnd(){var ok=MQ.ok,n=MQ.q.length,full=ok===n;if(!MQ.saved){MQ.saved=1;if(ok>=4){ls('mq',(ls('mq')||0)+1);setTimeout(function(){confetti(36)},200)}}
+function mannerEnd(){var ok=MQ.ok,n=MQ.q.length,full=ok===n;if(!MQ.saved){MQ.saved=1;var lg=ls('mqlog')||[];lg.push({d:today(),ok:ok,n:n});ls('mqlog',lg.slice(-200));if(ok>=4){ls('mq',(ls('mq')||0)+1);setTimeout(function(){confetti(36)},200)}}
   var g=full?greet(t('에헴! 다 맞혔구먼, 라떼보다 낫네!'),t('옳지옳지~ 꼰둥이 배지 받으렴!')):ok>=4?greet(t('에헴, 아깝구먼~'),t('옳지옳지~ 배지 하나 줄게!')):greet(t('에헴~ 괜찮아, 다시 해 보자꾸나!'),t('4개 넘게 맞히면 배지를 줄게~'));
   return hdr('🏅 '+t('예절 퀴즈 결과'))+'<div class="box score"><div class="n">'+ok+'<span style="font-size:26px"> / '+n+'</span></div><div class="stars">'+'⭐'.repeat(ok)+'</div>'+g.replace('class="greet"','class="greet" style="margin-top:12px"')+
-  '<p class="mut">'+t('모은 꼰둥이 배지: {0}개',ls('mq')||0)+'</p></div><button class="btn p" onclick="mannerStart()">🔄 '+t('다시 하기')+'</button><button class="btn w" onclick="MQ=null;go(\'home\')">'+t('처음으로')+'</button>'}
+  '<p class="mut">'+t('모은 꼰둥이 배지: {0}개',ls('mq')||0)+'</p></div>'+(ok>0?'<button class="btn y" onclick="quizStamp()"'+(MQ.stamped?' disabled':'')+'>'+(MQ.stamped?'✔ '+t('도장을 받았어요! 도장판에 쾅 🏅'):t('👪 부모님께 보여 주고 도장 받기'))+'</button>':'')+'<button class="btn p" onclick="mannerStart()">🔄 '+t('다시 하기')+'</button><button class="btn w" onclick="MQ=null;go(\'home\')">'+t('처음으로')+'</button>'}
 
 

@@ -5,7 +5,8 @@ function dyAll(){return ls('diary')||{}}
 function dyLoad(d){var a=dyAll()[d];DY={d:d,w:a?a.w:'',t:a?a.t:'',x:a?a.x:''}}
 function dyLocale(){return {ko:'ko-KR',en:'en-US',vi:'vi-VN',id:'id-ID',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',it:'it-IT',tr:'tr-TR',ru:'ru-RU',th:'th-TH',ar:'ar-SA',el:'el-GR',fil:'fil-PH'}[LANG]||'ko-KR'}
 function dyDate(d){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);try{return dt.toLocaleDateString(dyLocale(),{year:'numeric',month:'long',day:'numeric',weekday:'long'})}catch(e){return d}}
-function diaryView(){if(!DY||(SUB.d&&SUB.d!==DY.d))dyLoad(SUB.d||today());
+function dyIntro(){if(ls('dyok'))return;setTimeout(function(){if(VIEW!=='diary'||ls('dyok'))return;sheet('<h2>'+t('📔 일기를 쓰기 전에')+'</h2><p style="line-height:1.65">🔒 '+t('일기는 이 폰에만 저장되고 어디에도 보내지 않아요. 앱 데이터를 지우면 함께 사라져요.')+'</p><p style="line-height:1.65">🙅 '+t('집 주소, 학교 이름, 전화번호는 일기에 쓰지 않아요.')+'</p><button class="btn" onclick="ls(\'dyok\',1);closeSheet()">'+t('알겠어요')+'</button>')},250)}
+function diaryView(){dyIntro();if(!DY||(SUB.d&&SUB.d!==DY.d))dyLoad(SUB.d||today());
   var all=dyAll(),keys=Object.keys(all).sort().reverse(),isT=DY.d===today();
   return hdr('📔 '+t('나의 비밀 일기장'))+
   '<div class="diary"><div class="dy-date">'+esc(dyDate(DY.d))+'</div>'+

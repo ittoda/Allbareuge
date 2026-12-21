@@ -97,6 +97,7 @@ http.createServer(async (req, res) => {
     if (url === '/auth') { const { token } = await body(req); const me = token ? await piMe(String(token)) : null; return J(res, me ? 200 : 401, me ? { ok: true, uid: me.uid, username: me.username } : { ok: false }) }
     if (url === '/me') { // {token} 불러오기 · {token, data} 저장
       const q = await body(req, 300000); const uid = await uidOf(q.token); if (!uid) return J(res, 401, { ok: false });
+      if (q.wipe) { await redis(['DEL', P + 'me:' + uid]); const ks = Array.isArray(q.kids) ? q.kids.slice(0, 10).map(k => String(k || '')).filter(k => /^(_k[a-z0-9]{1,8})?$/.test(k)) : ['']; for (const k of ks) await redis(['HDEL', P + 'attn', uid + ':' + k]).catch(() => {}); return J(res, 200, { ok: true }) } // 보호자가 지운 기록
       if (q.data && typeof q.data === 'object') { const r = await redis(['SET', P + 'me:' + uid, JSON.stringify(q.data).slice(0, 250000)]); return J(res, 200, { ok: r === 'OK' }) }
       const g = await redisGetSafe(P + 'me:' + uid); if (g.err) return J(res, 503, { ok: false, retry: 1 });
       const v = g.v; let data = null; try { data = v ? JSON.parse(v) : null } catch (e) { return J(res, 503, { ok: false, retry: 1 }) }

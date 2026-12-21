@@ -65,8 +65,8 @@ function petOpen(k){var p=PETS[k];if(!p)return false;if(k==='sun')return true;if
 var PACK={plants:{pi:0.3,i:2},animals:{pi:0.5,i:3},sea:{pi:0.5,i:4},space:{pi:0.5,i:5}};
 var PAY=[{id:'sun30',u:49,e:'☀️',pi:0.1,give:{tok:30}},{id:'sun100',u:50,e:'🌞',pi:0.3,give:{tok:100}},{id:'plants',pk:'plants',e:'🌹',pi:0.3,give:{flag:'plants'}},{id:'animals',pk:'animals',e:'🦄',pi:0.5,give:{flag:'animals'}},{id:'sea',pk:'sea',e:'🐬',pi:0.5,give:{flag:'sea'}},{id:'space',pk:'space',e:'🪐',pi:0.5,give:{flag:'space'}},{id:'deco',u:61,e:'✨',pi:0.3,give:{deco:1}}];
 function premOn(){return petOpen('chick')}
-function gate(fn){var a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6),r=a+b,o=[r,r+2,r-1].sort(function(){return Math.random()-.5});
-  window._gfn=fn;sheet('<h2>🔒 '+GU(52)+'</h2><p class="mut">'+GU(53)+'</p><div style="font-size:40px;font-weight:900;text-align:center;margin:10px 0">'+a+' + '+b+' = ?</div><div class="row">'+o.map(function(x){return '<button class="btn '+(x===r?'':'')+'" onclick="'+(x===r?'closeSheet();_gfn()':'closeSheet()')+'">'+x+'</button>'}).join('')+'</div><p class="mut" style="margin-top:10px">'+GU(60)+'</p>')}
+function gate(fn,msg){var a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6),r=a+b,o=[r,r+2,r-1].sort(function(){return Math.random()-.5});
+  window._gfn=fn;sheet('<h2>🔒 '+GU(52)+'</h2><p class="mut">'+GU(53)+'</p><p class="gnote">'+(msg||t('👪 아이는 혼자 결제할 수 없어요. 보호자가 문제를 풀면 Pi 결제 창이 열리고, 보호자의 Pi 지갑에서 한 번 더 승인해요.'))+'</p><div style="font-size:40px;font-weight:900;text-align:center;margin:10px 0">'+a+' + '+b+' = ?</div><div class="row">'+o.map(function(x){return '<button class="btn '+(x===r?'':'')+'" onclick="'+(x===r?'closeSheet();_gfn()':'closeSheet()')+'">'+x+'</button>'}).join('')+'</div><p class="mut" style="margin-top:10px">'+GU(60)+'</p>')}
 function grant(it){var g=it.give;if(g.tok){if(GR){GR.tok+=g.tok;grSave()}else ls('gtok',(ls('gtok')||0)+g.tok)}if(g.flag)ls('gp_'+g.flag,1);if(g.deco){ls('gdeco',1)}confetti(40);toast(it.e+' '+GU(59));render()}
 function payPi(i){var it=PAY[i];gate(function(){
   if(!(window.Pi&&Pi.createPayment&&window.PAY_API)){toast('π '+GU(54));return}
