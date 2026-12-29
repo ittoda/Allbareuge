@@ -1,5 +1,6 @@
 /* All 바르게 — 꼰둥이와 함께하는 바른 습관 앱 (아이 이름·그림 사진은 이 폰 안에만 저장돼요) */
 var $=function(s){return document.querySelector(s)};
+var AB_FRESH=(function(){try{return !localStorage.getItem('ab_t')}catch(e){return false}})(); /* 이 기기(주소)에 기록이 아직 없으면 true: 서버 기록이 있으면 그걸 먼저 불러와요 */
 var KSH={lang:1,t:1,dev:1,kids:1,kcur:1,gp_plants:1,gp_animals:1,gp_sea:1,gp_space:1,gprem:1,gdeco:1};
 var KSFX=(function(){try{return JSON.parse(localStorage.getItem('ab_kcur'))||''}catch(e){return ''}})();
 function lk(k,id){return 'ab_'+k+(KSH[k]?'':(id==null?KSFX:id))}
@@ -79,7 +80,7 @@ function footLinks(){return '<div class="cv-foot in"><a href="#" onclick="go(\'c
 
 /* ---------- 아이 정보 ---------- */
 function kidView(){var k=KID||{name:'',av:'🐣'};
-  return '<div style="text-align:right">'+langSel()+'</div>'+logo(1)+greet(t('에헴~ 반갑구먼!'),t('이름이 뭐니? 알려 주렴~'))+
+  return '<div style="text-align:right">'+langSel()+'</div>'+logo(1)+greet(t('에헴~ 반갑구먼!'),t('이름이 뭐니? 알려 주렴~'))+(window._abSync&&!KID?'<div class="box" style="text-align:center;background:linear-gradient(135deg,#EEF6FF,#F4F0FF);border:1px solid #DCE6FA"><div style="display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#C9D6F2" stroke-width="2.4"/><path d="M10 2a8 8 0 0 1 8 8" fill="none" stroke="#4C7BE8" stroke-width="2.4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 10 10" to="360 10 10" dur=".9s" repeatCount="indefinite"/></path></svg><b style="color:#2F4F9E">'+t('이전 기록을 불러오는 중이에요')+'</b></div><p class="mut" style="margin:6px 0 0">'+t('예전에 쓰던 분이라면 잠시만 기다려 주세요. 이름을 다시 넣지 않아도 돼요.')+'</p></div>':'')+
   '<div class="box"><h2>👋 '+t('우리 아이를 소개해 주세요')+'</h2><label class="f">'+t('아이 이름 (또는 애칭)')+'</label><input id="kn" class="inp" maxlength="12" placeholder="'+t('예) 소영')+'" value="'+esc(_kn!=null?_kn:k.name)+'">'+
   '<label class="f">🎂 '+t('생일')+' <small class="mut" style="font-weight:600">('+t('선택 · 생일날 깜짝 선물이 있어요')+')</small></label><input id="kb" class="inp" type="date" max="'+today()+'" min="2010-01-01" value="'+esc(_kb!=null?_kb:(k.bd||''))+'">'+
   '<label class="f">'+t('좋아하는 캐릭터')+'</label><div class="chips" id="kav">'+AV.map(function(a){return '<button class="chip'+(a===(_av||k.av)?' on':'')+'" style="font-size:24px" onclick="pickAv(this,\''+a+'\')">'+a+'</button>'}).join('')+'</div>'+

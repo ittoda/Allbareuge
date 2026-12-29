@@ -8,7 +8,9 @@ function cloudPush(){var tk=piTok();if(!tk||!CLOUD_OK)return;var ids=kidIds(),d=
 async function cloudPull(){var tk=piTok();if(!tk)return;clearTimeout(_pullT);var r=null;for(var a=0;a<3;a++){if(a)await new Promise(function(z){setTimeout(z,a===1?4000:9000)});r=await api('/me',{token:tk});if(r&&r.ok)break}
   if(!(r&&r.ok)){_pullT=setTimeout(cloudPull,20000);return} /* 서버가 늦거나 실패하면 절대 덮어쓰지 않고 20초 뒤 다시 불러와요 */
   CLOUD_OK=true;
-  if(r&&r.ok&&r.data&&(r.data._t||0)>(ls('t')||0)){_pulling=true;Object.keys(r.data).forEach(function(k){if(k==='_t')return;try{localStorage.setItem('ab_'+k,JSON.stringify(r.data[k]))}catch(e){}});ls('t',r.data._t);_pulling=false;
+  var fresh=AB_FRESH&&r&&r.ok&&r.data&&Array.isArray(r.data.kids);AB_FRESH=false;
+  if(fresh){var loc=kidIds().filter(function(id){return lsOf('kid',id)&&r.data.kids.indexOf(id)<0});if(loc.length)r.data.kids=r.data.kids.concat(loc)} /* 새 기기·새 주소: 서버 기록을 먼저, 방금 만든 다른 아이는 함께 남겨요 */
+  if(r&&r.ok&&r.data&&(fresh||(r.data._t||0)>(ls('t')||0))){_pulling=true;Object.keys(r.data).forEach(function(k){if(k==='_t')return;try{localStorage.setItem('ab_'+k,JSON.stringify(r.data[k]))}catch(e){}});ls('t',r.data._t);_pulling=false;
     if(kidIds().indexOf(KSFX)<0){KSFX='';try{localStorage.setItem('ab_kcur','""')}catch(e){}}kidLoad();if(KID&&VIEW==='kid')VIEW='home';try{render()}catch(e){}}
   await claim();if(!r.data)cloudPush()}
 async function claim(){var tk=piTok();if(!tk)return;var g=await api('/claim',{token:tk});if(!g||!g.ok)return;var ch=false;
@@ -20,7 +22,10 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&_cdT
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null)},ms)})])}
 var _logging=false;
 async function piStart(){if(_logging)return;_logging=true;var b=$('#piStart');if(b){b.disabled=true;b.textContent=LU(12)}
-  try{var inPi=/PiBrowser/i.test(navigator.userAgent)||window.top!==window.self;var s=(inPi&&window.piLogin)?await withTimeout(window.piLogin(),12000):null;if(s){api('/ev',{token:s.token,e:'login'});await cloudPull();ART=0;attLoad()}}catch(e){}
+  try{var inPi=/PiBrowser/i.test(navigator.userAgent)||window.top!==window.self;var lp=(inPi&&window.piLogin)?window.piLogin():null;if(lp)window._abSync=1;var s=lp?await withTimeout(lp,12000):null;
+    if(s){api('/ev',{token:s.token,e:'login'});await cloudPull();window._abSync=0;ART=0;attLoad()}
+    else if(lp){lp.then(async function(s2){if(!s2){window._abSync=0;try{render()}catch(e){}return}api('/ev',{token:s2.token,e:'login'});await cloudPull();window._abSync=0;ART=0;try{attLoad()}catch(e){};if(KID&&VIEW==='kid')go('home');else try{render()}catch(e){}}).catch(function(){window._abSync=0;try{render()}catch(e){}})} /* 서버가 늦게 깨어나도 로그인·기록 불러오기를 끝까지 이어가요 */
+  }catch(e){window._abSync=0}
   _logging=false;go(KID?'home':'kid')}
 function acctLine(){var s=window.PI_SESSION;return s&&s.username?'<p class="mut" style="text-align:center;margin:8px 0 0">'+esc(LU(14,s.username))+'</p>':''}
 /* 실제 Pi 결제 (부모님 확인 뒤) */
