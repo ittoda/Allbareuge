@@ -2244,8 +2244,7 @@ function attView(){attLoad();var d=today(),ck=ckMap(),ok=!!ck[d],n=attMonth(),s=
   '<p class="mut" style="text-align:center;font-size:12px;margin:8px 0 0">'+t('7일 연속 출석하면 햇살 +5 보너스!')+'</p></div>'+
   '<div class="box"><div style="display:flex;align-items:center"><h2 style="margin:0">🏆 '+t('{0}월 출석 랭킹',m+1)+'</h2>'+(AR&&AR.me?'<span class="chip s on" style="margin-left:auto;padding:4px 10px;font-size:12px">'+t('나의 순위')+' '+t('{0}위',AR.me.r)+'</span>':'')+'</div>'+
   (AR&&AR.n?'<p class="mut" style="font-size:12px;margin:4px 0 8px">'+t('친구 {0}명이 함께 출석하고 있어요',AR.n)+'</p>':'')+'<div class="rk">'+rk+'</div>'+
-  (window.piTok&&piTok()?'':'<p class="mut" style="font-size:12px;text-align:center">'+t('Pi로 로그인하면 랭킹에 이름이 올라가요')+'</p>')+
-  '<div class="attnote">🎁 <b>'+t('개근상을 탄 친구들에게 학용품을 드립니다!')+'</b><br>'+t('한 달 동안 하루도 빠짐없이 출석하면 개근상이에요. 학용품 선물은 Pi 정책에 따라 바뀌거나 빠질 수 있어요.')+'</div></div>'}
+  (window.piTok&&piTok()?'':'<p class="mut" style="font-size:12px;text-align:center">'+t('Pi로 로그인하면 랭킹에 이름이 올라가요')+'</p>')+'</div>'}
 
 /* ---------- Pi 로그인 · 클라우드 저장 · Pi 결제 ---------- */
 var SYNC_KEYS=['kid','sb','mqlog','grow','grows','gcur','gearn','mq','gtok','gprem','gdeco','gbq','gbqpi','story','gp_plants','gp_animals','gp_sea','gp_space','math','bday','gck'];
