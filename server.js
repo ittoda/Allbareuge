@@ -78,7 +78,7 @@ async function finishPay(paymentId, txid) {
 // ===== 사장님 통계 =====
 const STATS_KEY = upEnv('statskey') || 'b8d2f61a';
 // 12월 출석·초대 이벤트 (Pi 계정 기준: 어느 아이로든 출석하면 그날 1일)
-const EVT = require('./ev_server.js')({ redis, P, statsKey: STATS_KEY, existed: async uid => !!(Number(await redis(['HEXISTS', P + 'names', uid])) || Number(await redis(['EXISTS', P + 'me:' + uid]))) });
+const EVT = require('./ev_server.js')({ redis, P, statsKey: STATS_KEY, reward: { u: 'sun', a: [300, 100, 500, 300, 100, 50], give: async (uid, n) => { if ((await redis(['INCRBY', P + 'gt:' + uid, String(n)])) == null) throw new Error('save') } }, existed: async uid => !!(Number(await redis(['HEXISTS', P + 'names', uid])) || Number(await redis(['EXISTS', P + 'me:' + uid]))) });
 const stIncr = (k, n) => { const d = kstDay(), c = n == null ? 'INCR' : 'INCRBYFLOAT', a = n == null ? [] : [String(n)]; redis([c, P + 'st:' + k + ':' + d, ...a]).catch(() => {}); redis([c, P + 'st:' + k + ':all', ...a]).catch(() => {}) };
 const stAdd = (k, v) => { const d = kstDay(); redis(['SADD', P + 'st:' + k + ':' + d, v]).catch(() => {}); return redis(['SADD', P + 'st:' + k + ':all', v]).catch(() => 0) };
 const PI_SEEN = new Map();
