@@ -1,19 +1,11 @@
 /* ---------- 동요 듣기: 저작권이 끝난 전래·고전 동요를 앱이 직접 연주 (녹음 파일 없음) ---------- */
 // 음표: 이름+옥타브/박자 (박자 없으면 1박). 한 줄 = [가사, 음표들]
 var SONGS=[
- {id:'dk',rg:'kr',fl:'🇰🇷',nl:'ko',ko:'두껍아 두껍아',en:'Toad, Toad (Korean folk)',bpm:112,L:[
-  ['두껍아 두껍아','G4 E4 G4/2 G4 E4 G4/2'],['헌 집 줄게 새 집 다오','G4 G4 A4 G4 G4 G4 E4 E4/2'],
-  ['두껍아 두껍아','G4 E4 G4/2 G4 E4 G4/2'],['물 길어 오너라','G4 G4 A4 G4 E4 E4/2'],['너희 집 지어 줄게','G4 G4 A4 G4 G4 E4 E4/2']]},
- {id:'kk',rg:'kr',fl:'🇰🇷',nl:'ko',ko:'꼭꼭 숨어라',en:'Hide, Hide Well (Korean folk)',bpm:108,L:[
-  ['꼭꼭 숨어라','G4 G4 E4 G4 E4/2'],['머리카락 보일라','G4 G4 A4 G4 G4 E4 E4/2'],
-  ['꼭꼭 숨어라','G4 G4 E4 G4 E4/2'],['텃밭에도 안 된다','G4 G4 A4 G4 G4 E4 E4/2'],
-  ['꼭꼭 숨어라','G4 G4 E4 G4 E4/2'],['장독대도 안 된다','G4 G4 A4 G4 G4 E4 E4/2']]},
- {id:'wy',rg:'kr',fl:'🇰🇷',nl:'ko',ko:'우리 집에 왜 왔니',en:'Why Did You Come to Our House? (Korean folk)',bpm:112,L:[
-  ['우리 집에 왜 왔니','G4 G4 A4 A4 G4 G4 E4/2'],['왜 왔니 왜 왔니','G4 G4 E4/2 G4 G4 E4/2'],
-  ['꽃 찾으러 왔단다','G4 G4 A4 A4 G4 G4 E4/2'],['왔단다 왔단다','G4 G4 E4/2 G4 G4 E4/2']]},
- {id:'dd',rg:'kr',fl:'🇰🇷',nl:'ko',ko:'동동 동대문',en:'Open the Great East Gate (Korean folk)',bpm:112,L:[
-  ['동동 동대문을 열어라','G4 G4 G4 A4 G4 E4 G4 A4 G4/2'],['남남 남대문을 열어라','G4 G4 G4 A4 G4 E4 G4 A4 G4/2'],
-  ['열두 시가 되면은','A4 A4 G4 G4 E4 G4 E4/2'],['문을 닫는다','G4 E4 G4 E4 C4/2']]},
+ {id:'nb',rg:'kr',fl:'🇰🇷',nl:'ko',ko:'나비야',en:'Butterfly (Korean)',bpm:112,L:[
+  ['나비야 나비야','G4 E4 E4/2 F4 D4 D4/2'],['이리 날아오너라','C4 D4 E4 F4 G4 G4 G4/2'],
+  ['노랑나비 흰나비','G4 E4 E4 E4 F4 D4 D4/2'],['춤을 추며 오너라','C4 E4 G4 G4 E4 E4 E4/2'],
+  ['봄바람에 꽃잎도','D4 D4 D4 D4 D4 E4 F4/2'],['방긋방긋 웃으며','E4 E4 E4 E4 E4 F4 G4/2'],
+  ['참새도 짹짹짹','G4 E4 E4/2 F4 D4 D4/2'],['노래하며 춤춘다','C4 E4 G4 G4 E4 E4 E4/2']]},
  {id:'tw',rg:'en',fl:'🇬🇧',nl:'en',ko:'반짝반짝 작은 별 (영어)',en:'Twinkle, Twinkle, Little Star',bpm:100,L:[
   ['Twinkle, twinkle, little star,','C4 C4 G4 G4 A4 A4 G4/2'],['How I wonder what you are!','F4 F4 E4 E4 D4 D4 C4/2'],
   ['Up above the world so high,','G4 G4 F4 F4 E4 E4 D4/2'],['Like a diamond in the sky.','G4 G4 F4 F4 E4 E4 D4/2'],
@@ -55,6 +47,11 @@ var SONGS=[
   ['さくら さくら','A4 A4 B4/2 A4 A4 B4/2'],['やよいの空は','A4 B4 C5 B4 A4 B4/.5 A4/.5 F4/2'],
   ['見わたす限り','E4 C4 E4 F4 E4 E4/.5 C4/.5 B3/2'],['かすみか雲か','A4 B4 C5 B4 A4 B4/.5 A4/.5 F4/2'],
   ['匂いぞ出ずる','E4 C4 E4 F4 E4 E4/.5 C4/.5 B3/2'],['いざや いざや','A4 A4 B4/2 A4 A4 B4/2'],['見にゆかん','E4 F4 B4/.5 A4/.5 F4 E4/4']]},
+ {id:'cc',rg:'jp',fl:'🇯🇵',nl:'ja',ko:'나비야 (일본 노래)',en:'Chōchō (Japanese)',bpm:112,L:[
+  ['ちょうちょう ちょうちょう','G4 E4 E4/2 F4 D4 D4/2'],['菜の葉にとまれ','C4 D4 E4 F4 G4 G4 G4/2'],
+  ['菜の葉にあいたら','G4 E4 E4 E4 F4 D4 D4 D4'],['桜にとまれ','C4 E4 G4 G4 E4 E4 E4/2'],
+  ['桜の花の','D4 D4 D4 D4 D4 E4 F4/2'],['花から花へ','E4 E4 E4 E4 E4 F4 G4/2'],
+  ['とまれよ遊べ','G4 E4 E4 E4 F4 D4 D4/2'],['遊べよとまれ','C4 E4 G4 G4 E4 E4 E4/2']]},
  {id:'fj',rg:'eu',fl:'🇫🇷',nl:'fr',ko:'자크 수사님 (프랑스)',en:'Frère Jacques',bpm:110,L:[
   ['Frère Jacques, frère Jacques,','C4 D4 E4 C4 C4 D4 E4 C4'],['Dormez-vous? Dormez-vous?','E4 F4 G4/2 E4 F4 G4/2'],
   ['Sonnez les matines, sonnez les matines,','G4/.5 A4/.5 G4/.5 F4/.5 E4 C4 G4/.5 A4/.5 G4/.5 F4/.5 E4 C4'],['Ding, dang, dong. Ding, dang, dong.','C4 G3 C4/2 C4 G3 C4/2']]},
@@ -77,8 +74,8 @@ var SONGS=[
   ['Deine Zauber binden wieder,','D4 D4 E4 C4 D4 E4/.5 F4/.5 E4 C4'],['was die Mode streng geteilt;','D4 E4/.5 F4/.5 E4 D4 C4 D4 G3/2'],
   ['alle Menschen werden Brüder,','E4 E4 F4 G4 G4 F4 E4 D4'],['wo dein sanfter Flügel weilt.','C4 C4 D4 E4 D4/1.5 C4/.5 C4/2']]}
 ];
-var SGRG=[['all','🎵','전체'],['kr','🇰🇷','한국 전래'],['en','🇬🇧','영어'],['jp','🇯🇵','일본'],['eu','🇪🇺','유럽']];
-var SGF='all',SGI=null,SGP=null,SGINS=ls('sgins')||'box',SGSLOW=!!ls('sgslow'),SGREP=!!ls('sgrep');
+var SGRG=[['all','🎵','전체'],['kr','🇰🇷','한국'],['en','🇬🇧','영어'],['jp','🇯🇵','일본'],['eu','🇪🇺','유럽']];
+var SGF='all',SGI=null,SGP=null,SGINS=ls('sgins')||'vo',SGACC=ls('sgacc')!==0,SGSLOW=!!ls('sgslow'),SGREP=!!ls('sgrep');
 function sgName(s){return LANG==='ko'?s.ko:s.en}
 var NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function sgFreq(n){var m=n.match(/^([A-G])(#|b)?(\d)$/);if(!m)return 0;var k=NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]+1)*12;return 440*Math.pow(2,(k-69)/12)}
@@ -97,10 +94,22 @@ function sgTone(ac,f,at,dur,ins){var o=ac.createOscillator(),o2=ac.createOscilla
   else{o.type='sine';o2.type='triangle';o2.frequency.value=f*2;g2.gain.value=.18;var dec=1.4}
   o.frequency.value=f;var pk=ins==='xy'?.34:.3;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(pk,at+.008);g.gain.exponentialRampToValueAtTime(.0008,at+Math.max(dec,dur*.9));
   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac._out);var end=at+Math.max(dec,dur)+.1;o.start(at);o2.start(at);o.stop(end);o2.stop(end)}
+function sgVoice(ac,f,at,dur){var o=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),lp=ac.createBiquadFilter(),mix=ac.createGain();
+  o.type='sawtooth';o.frequency.value=f;lf.frequency.value=5.2;lg.gain.setValueAtTime(0,at);lg.gain.linearRampToValueAtTime(f*.006,at+.35);lf.connect(lg);lg.connect(o.frequency);
+  [[650,5,1],[1080,8,.45],[2650,10,.14]].forEach(function(F){var b=ac.createBiquadFilter();b.type='bandpass';b.frequency.value=F[0];b.Q.value=F[1];var bg=ac.createGain();bg.gain.value=F[2];o.connect(b);b.connect(bg);bg.connect(mix)});
+  lp.type='lowpass';lp.frequency.value=3200;mix.connect(lp);lp.connect(g);
+  var hold=Math.max(.12,dur*.94),pk=.8;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(pk,at+.07);g.gain.setValueAtTime(pk*.92,at+hold);g.gain.exponentialRampToValueAtTime(.0005,at+hold+.18);
+  g.connect(ac._out);var end=at+hold+.25;o.start(at);lf.start(at);o.stop(end);lf.stop(end)}
+var SGCH=[[0,4,7],[2,5,9],[4,7,11],[5,9,0],[7,11,2],[9,0,4]];
+function sgAcc(ac,P,t0,spb){var prev=0;for(var w=0;w<P.len;w+=2){var pcs=P.n.filter(function(n){return n.f&&n.t>=w&&n.t<w+2}).map(function(n){return Math.round(12*Math.log2(n.f/261.6256)+120)%12});if(!pcs.length)continue;
+    var best=prev,bs=-1;SGCH.forEach(function(c,k){var sc=pcs.filter(function(p){return c.indexOf(p)>=0}).length*2+(k===prev?1:0)+(k===0||k===5||k===3||k===4?.5:0);if(sc>bs){bs=sc;best=k}});prev=best;
+    var at=t0+w*spb,d=Math.min(2,P.len-w)*spb,c=SGCH[best];
+    [c[0]-24,c[0]-12,c[1]-12,c[2]-12].forEach(function(semi,k){var f=261.6256*Math.pow(2,semi/12),o=ac.createOscillator(),g=ac.createGain();o.type=k?'triangle':'sine';o.frequency.value=f;
+      var v=k?.035:.09;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.12);g.gain.setValueAtTime(v,at+d*.8);g.gain.exponentialRampToValueAtTime(.0004,at+d+.25);o.connect(g);g.connect(ac._out);o.start(at);o.stop(at+d+.3)})}}
 function sgStop(){try{SGSIL&&SGSIL.pause()}catch(e){}if(SGP){SGP.stop=1;clearTimeout(SGP.tm);cancelAnimationFrame(SGP.raf);if(SGP.ac){try{SGP.g.gain.setTargetAtTime(0,SGP.ac.currentTime,.04)}catch(e){}}}SGP=null}
 function sgPlay(i){sgStop();var s=SONGS[i],ac=sgCtx();if(!ac){toast(t('이 기기에서는 소리를 낼 수 없어요'));return}SGI=i;
   var P=sgParse(s),spb=60/(s.bpm*(SGSLOW?.8:1)),t0=ac.currentTime+.15,g=ac.createGain();g.connect(ac._out);var keep=ac._out;ac._out=g;
-  P.n.forEach(function(n){if(n.f)sgTone(ac,n.f,t0+n.t*spb,n.d*spb,SGINS)});ac._out=keep;
+  P.n.forEach(function(n){if(n.f){if(SGINS==='vo')sgVoice(ac,n.f,t0+n.t*spb,n.d*spb);else sgTone(ac,n.f,t0+n.t*spb,n.d*spb,SGINS)}});if(SGACC)sgAcc(ac,P,t0,spb);ac._out=keep;
   SGP={i:i,ac:ac,g:g,t0:t0,spb:spb,P:P,li:-1};render();
   (function tick(){if(!SGP||SGP.stop)return;var b=(ac.currentTime-SGP.t0)/SGP.spb,li=-1,pr=0;
     for(var k=0;k<P.n.length;k++){if(P.n[k].t<=b)li=P.n[k].li}
@@ -113,15 +122,15 @@ function sgPlay(i){sgStop();var s=SONGS[i],ac=sgCtx();if(!ac){toast(t('이 기�
 function sgToggle(){if(SGP){sgStop();render()}else sgPlay(SGI)}
 function sgMove(d){var L=sgList(),k=L.indexOf(SGI);var n=L[(k+d+L.length)%L.length];if(SGP)sgPlay(n);else{SGI=n;render()}}
 function sgList(){var r=[];SONGS.forEach(function(s,i){if(SGF==='all'||s.rg===SGF)r.push(i)});return r}
-function sgSet(k,v){if(k==='ins'){SGINS=v;ls('sgins',v)}if(k==='slow'){SGSLOW=!SGSLOW;ls('sgslow',SGSLOW?1:0)}if(k==='rep'){SGREP=!SGREP;ls('sgrep',SGREP?1:0)}var p=SGP?SGI:null;if(p!=null&&k!=='rep')sgPlay(p);else render()}
+function sgSet(k,v){if(k==='ins'){SGINS=v;ls('sgins',v)}if(k==='acc'){SGACC=!SGACC;ls('sgacc',SGACC?1:0)}if(k==='slow'){SGSLOW=!SGSLOW;ls('sgslow',SGSLOW?1:0)}if(k==='rep'){SGREP=!SGREP;ls('sgrep',SGREP?1:0)}var p=SGP?SGI:null;if(p!=null&&k!=='rep')sgPlay(p);else render()}
 function songsView(){
   if(SGI!=null&&SUB.play){var s=SONGS[SGI],on=!!SGP;
     return '<div class="top"><button class="back" onclick="sgStop();SUB={};render()">← '+t('동요 목록')+'</button><b>🎵 '+t('동요 듣기')+'</b></div>'+
     '<div class="sgpl"><div class="sgfl">'+s.fl+'</div><h2>'+esc(sgName(s))+'</h2>'+(LANG==='ko'||s.nl===LANG?'':'<p class="mut" style="margin:2px 0 0">'+esc(s.L[0][0].replace(/[,;:]+$/,''))+'…</p>')+
     '<div class="sgpb"><i></i></div><div class="sgctl"><button onclick="sgMove(-1)" aria-label="prev">⏮</button><button class="pp" onclick="sgToggle()">'+(on?'⏸':'▶')+'</button><button onclick="sgMove(1)" aria-label="next">⏭</button></div>'+
-    '<div class="sgopt"><button class="'+(SGINS==='box'?'on':'')+'" onclick="sgSet(\'ins\',\'box\')">🎁 '+t('오르골')+'</button><button class="'+(SGINS==='xy'?'on':'')+'" onclick="sgSet(\'ins\',\'xy\')">🎶 '+t('실로폰')+'</button><button class="'+(SGSLOW?'on':'')+'" onclick="sgSet(\'slow\')">🐢 '+t('천천히')+'</button><button class="'+(SGREP?'on':'')+'" onclick="sgSet(\'rep\')">🔁 '+t('반복')+'</button></div></div>'+
+    '<div class="sgopt"><button class="'+(SGINS==='vo'?'on':'')+'" onclick="sgSet(\'ins\',\'vo\')">🎤 '+t('목소리')+'</button><button class="'+(SGINS==='box'?'on':'')+'" onclick="sgSet(\'ins\',\'box\')">🎁 '+t('오르골')+'</button><button class="'+(SGINS==='xy'?'on':'')+'" onclick="sgSet(\'ins\',\'xy\')">🎶 '+t('실로폰')+'</button><button class="'+(SGACC?'on':'')+'" onclick="sgSet(\'acc\')">🎹 '+t('반주')+'</button><button class="'+(SGSLOW?'on':'')+'" onclick="sgSet(\'slow\')">🐢 '+t('천천히')+'</button><button class="'+(SGREP?'on':'')+'" onclick="sgSet(\'rep\')">🔁 '+t('반복')+'</button></div></div>'+
     '<div class="box sglyr"><h2 style="font-size:15px;margin:0 0 8px">🎤 '+t('가사 따라 부르기')+'</h2>'+s.L.map(function(l){return '<div class="sgl"><span>'+esc(l[0])+'</span><i></i></div>'}).join('')+'</div>'+
-    '<p class="mut sgcr">'+t('모두 저작권이 끝난 전래·고전 동요예요. 연주는 올바르게가 직접 만든 소리예요.')+'<br>'+t('소리가 안 나면 폰 소리(볼륨)를 키워 주세요')+'</p>'}
+    '<p class="mut sgcr">'+(SGINS==='vo'?t('목소리는 가사 대신 「아~」 하고 부드럽게 허밍해 줘요. 가사를 보며 같이 불러 주세요.')+'<br>':'')+t('모두 저작권이 끝난 전래·고전 동요예요. 연주는 올바르게가 직접 만든 소리예요.')+'<br>'+t('소리가 안 나면 폰 소리(볼륨)를 키워 주세요')+'</p>'}
   return hdr('🎵 '+t('동요 듣기'))+greet(t('에헴~ 세계 여러 나라 동요를 들어 보자꾸나!'),t('가사를 보면서 같이 불러 봐요!'))+
   '<div class="sgtab">'+SGRG.map(function(r){return '<button class="'+(SGF===r[0]?'on':'')+'" onclick="SGF=\''+r[0]+'\';render()">'+r[1]+' '+t(r[2])+'</button>'}).join('')+'</div>'+
   '<div class="sglist">'+sgList().map(function(i){var s=SONGS[i];return '<button class="sgit" onclick="SGI='+i+';go(\'songs\',{play:1});sgPlay('+i+')"><span class="f">'+s.fl+'</span><span class="tx"><b>'+esc(sgName(s))+'</b><small>'+t('{0}줄 · 가사 따라 부르기',s.L.length)+'</small></span><span class="pl">▶</span></button>'}).join('')+'</div>'+
