@@ -78,7 +78,7 @@ function payBox(){return '<div class="box gpay"><h2>π '+GU(48)+'</h2><div class
 var LVD=[0,1,3,7,14,30,60,100,150,200,280,365];
 var SHOP=[['🎀',40,10],['👒',41,15],['🦋',45,20],['👑',42,30],['🏡',44,40],['🌈',43,50]];
 var EARN={ck:3,stamp:2,draw:2,story:1,toon:1,manner:1};
-var GRS=ls('grows')||null;(function(){var o=ls('grow');if(!GRS){GRS={};if(o&&o.pet)GRS[o.pet]=o}})();
+var GRS=okGRS(ls('grows'));(function(){var o=ls('grow');if(!GRS){GRS={};if(o&&o.pet)GRS[o.pet]=o}})();
 var GR=(function(){var c=ls('gcur');return (c&&GRS[c])||GRS[Object.keys(GRS)[0]]||null})();
 function grSave(){if(!GR)return;GRS[GR.pet]=GR;Object.keys(GRS).forEach(function(k){GRS[k].tok=GR.tok;GRS[k].ck=GR.ck});ls('grows',GRS);ls('gcur',GR.pet);ls('grow',GR)}
 function grSwitch(k){if(!GRS[k])return;var tok=GR?GR.tok:0,ck=GR?GR.ck:{};GR=GRS[k];GR.tok=tok;GR.ck=ck;grSave();go('grow')}

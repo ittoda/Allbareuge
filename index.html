@@ -1538,8 +1538,12 @@ function voc(n){return LANG==='ko'?n+(jong(n)>0?'아':'야'):n}        // 민준
 function fill(tpl,o){return josa(tpl.replace(/\{X\}/g,o.X||'').replace(/\{N\}/g,o.N).replace(/\{F\}/g,o.F).replace(/\{T\}/g,o.T).replace(/\{P\}/g,o.P).replace(/\{V\}/g,o.V))}
 
 /* ---------- 상태 ---------- */
-var KID=ls('kid')||null;       // {name, av}
-var SB=ls('sb')||null;         // 도장판
+function okKid(k){return k&&typeof k==='object'&&typeof k.name==='string'&&k.name?k:null}  /* 저장된 값이 망가졌으면 버리고 이름부터 다시 받아요 */
+function okSB(s){if(!s||typeof s!=='object'||!Array.isArray(s.stamps)||!Array.isArray(s.missions))return null;s.missions=s.missions.filter(function(m){return typeof m==='string'});s.stamps=s.stamps.filter(function(x){return x&&typeof x==='object'});if(!(s.goal>0))s.goal=10;return s}
+function okGRS(g){if(!g||typeof g!=='object'||Array.isArray(g))return null;Object.keys(g).forEach(function(k){if(!g[k]||typeof g[k]!=='object'||Array.isArray(g[k])||(window.PETS&&!PETS[g[k].pet]))delete g[k]});return g}
+function lsArr(k){var a=ls(k);return Array.isArray(a)?a:[]}
+var KID=okKid(ls('kid'));       // {name, av}
+var SB=okSB(ls('sb'));         // 도장판
 var VIEW='cover',SUB={};
 function go(v,o){if(VIEW==='diary'&&v!=='diary'&&window.dyStop)dyStop();if(VIEW==='songs'&&v!=='songs'&&window.sgStop)sgStop();VIEW=v;SUB=o||{};render();window.scrollTo(0,0)}
 function hdr(x){return '<div class="top"><button class="back" onclick="go(\'home\')">← '+t('처음')+'</button><b>'+x+'</b></div>'}
@@ -1616,7 +1620,7 @@ function quizStamp(){if(!MQ)return;if(MQ.stamped){toast(t('이 퀴즈 결과로 
     go('stamp',{pop:SB.stamps.length-1});if(SB.stamps.length>=SB.goal)setTimeout(function(){confetti(40);toast('🎉 '+t('다 모았어요! 상장을 받아요!'))},700)},t('👪 보호자가 확인하면 도장을 줄 수 있어요.'))}
 function wkStart(off){var d=new Date();d.setHours(0,0,0,0);var w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+7*(off||0));return d}
 function ymd(d){return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate()}
-function weekView(){var off=SUB.off||0,s0=wkStart(off),days=[],st=(SB&&SB.stamps)||[],lg=ls('mqlog')||[],dy=(window.dyAll?dyAll():{}),loc=(window.dyLocale?dyLocale():'ko-KR');
+function weekView(){var off=SUB.off||0,s0=wkStart(off),days=[],st=(SB&&SB.stamps)||[],lg=lsArr('mqlog'),dy=(window.dyAll?dyAll():{}),loc=(window.dyLocale?dyLocale():'ko-KR');
   for(var i=0;i<7;i++){var d=new Date(s0);d.setDate(d.getDate()+i);days.push(d)}
   var tS=0,tQ=0,best=0,tD=0,isNow=off===0,td=today();
   var rows=days.map(function(d){var k=ymd(d),ss=st.filter(function(x){return x.d===k}),qq=lg.filter(function(x){return x.d===k}),hd=!!dy[k];tS+=ss.length;tQ+=qq.length;qq.forEach(function(x){if(x.ok>best)best=x.ok});if(hd)tD++;
@@ -1831,7 +1835,7 @@ function mannerView(){if(!MQ)return hdr('🐣 '+t('아름다운 어린이 되기
   return h}
 function mannerPick(k){if(MQ.ans!==null)return;MQ.ans=k;if(MQ.q[MQ.i].opts[k][1]===1){MQ.ok++;buzz()}render()}
 function mannerNext(){MQ.i++;MQ.ans=null;render();window.scrollTo(0,0)}
-function mannerEnd(){var ok=MQ.ok,n=MQ.q.length,full=ok===n;if(!MQ.saved){MQ.saved=1;var lg=ls('mqlog')||[];lg.push({d:today(),ok:ok,n:n});ls('mqlog',lg.slice(-200));if(ok>=4){ls('mq',(ls('mq')||0)+1);setTimeout(function(){confetti(36)},200)}}
+function mannerEnd(){var ok=MQ.ok,n=MQ.q.length,full=ok===n;if(!MQ.saved){MQ.saved=1;var lg=lsArr('mqlog');lg.push({d:today(),ok:ok,n:n});ls('mqlog',lg.slice(-200));if(ok>=4){ls('mq',(ls('mq')||0)+1);setTimeout(function(){confetti(36)},200)}}
   var g=full?greet(t('에헴! 다 맞혔구먼, 라떼보다 낫네!'),t('옳지옳지~ 꼰둥이 배지 받으렴!')):ok>=4?greet(t('에헴, 아깝구먼~'),t('옳지옳지~ 배지 하나 줄게!')):greet(t('에헴~ 괜찮아, 다시 해 보자꾸나!'),t('4개 넘게 맞히면 배지를 줄게~'));
   return hdr('🏅 '+t('예절 퀴즈 결과'))+'<div class="box score"><div class="n">'+ok+'<span style="font-size:26px"> / '+n+'</span></div><div class="stars">'+'⭐'.repeat(ok)+'</div>'+g.replace('class="greet"','class="greet" style="margin-top:12px"')+
   '<p class="mut">'+t('모은 꼰둥이 배지: {0}개',ls('mq')||0)+'</p></div>'+(ok>0?'<button class="btn y" onclick="quizStamp()"'+(MQ.stamped?' disabled':'')+'>'+(MQ.stamped?'✔ '+t('도장을 받았어요! 도장판에 쾅 🏅'):t('👪 부모님께 보여 주고 도장 받기'))+'</button>':'')+'<button class="btn p" onclick="mannerStart()">🔄 '+t('다시 하기')+'</button><button class="btn w" onclick="MQ=null;go(\'home\')">'+t('처음으로')+'</button>'}
@@ -1918,7 +1922,7 @@ function payBox(){return '<div class="box gpay"><h2>π '+GU(48)+'</h2><div class
 var LVD=[0,1,3,7,14,30,60,100,150,200,280,365];
 var SHOP=[['🎀',40,10],['👒',41,15],['🦋',45,20],['👑',42,30],['🏡',44,40],['🌈',43,50]];
 var EARN={ck:3,stamp:2,draw:2,story:1,toon:1,manner:1};
-var GRS=ls('grows')||null;(function(){var o=ls('grow');if(!GRS){GRS={};if(o&&o.pet)GRS[o.pet]=o}})();
+var GRS=okGRS(ls('grows'));(function(){var o=ls('grow');if(!GRS){GRS={};if(o&&o.pet)GRS[o.pet]=o}})();
 var GR=(function(){var c=ls('gcur');return (c&&GRS[c])||GRS[Object.keys(GRS)[0]]||null})();
 function grSave(){if(!GR)return;GRS[GR.pet]=GR;Object.keys(GRS).forEach(function(k){GRS[k].tok=GR.tok;GRS[k].ck=GR.ck});ls('grows',GRS);ls('gcur',GR.pet);ls('grow',GR)}
 function grSwitch(k){if(!GRS[k])return;var tok=GR?GR.tok:0,ck=GR?GR.ck:{};GR=GRS[k];GR.tok=tok;GR.ck=ck;grSave();go('grow')}
@@ -2212,8 +2216,8 @@ function bdBanner(){return isBday()?'<button class="bdban" onclick="bdOpen()">�
 /* ---------- 여러 아이 프로필 (형제·쌍둥이) ---------- */
 var KMAX=5;
 function kidIds(){var a=ls('kids');return Array.isArray(a)&&a.length?a:['']}
-function kidLoad(){KID=ls('kid')||null;SB=ls('sb')||null;STORY=ls('story')||null;if(STORY&&STORY.lang&&STORY.lang!==LANG)STORY=null;
-  GRS=ls('grows')||{};if(!Object.keys(GRS).length){var o=ls('grow');if(o&&o.pet)GRS[o.pet]=o}var c=ls('gcur');GR=(c&&GRS[c])||GRS[Object.keys(GRS)[0]]||null;
+function kidLoad(){KID=okKid(ls('kid'));SB=okSB(ls('sb'));STORY=ls('story')||null;if(STORY&&STORY.lang&&STORY.lang!==LANG)STORY=null;
+  GRS=okGRS(ls('grows'))||{};if(!Object.keys(GRS).length){var o=ls('grow');if(o&&o.pet)GRS[o.pet]=o}var c=ls('gcur');GR=(c&&GRS[c])||GRS[Object.keys(GRS)[0]]||null;
   DY=null;MG=null;MQ=null;DR.topic=null;_bdShown=false;_av=null;_kn=null;_kb=null}
 function kidSwitch(id){if(id===KSFX)return;KSFX=id;ls('kcur',id);kidLoad();buzz();go(KID?'home':'kid');if(window.attLoad&&window.piTok&&piTok()){ART=0;attLoad()}}
 function kidAdd(){var ids=kidIds();if(ids.length>=KMAX){toast(t('아이는 {0}명까지 넣을 수 있어요',KMAX));return}
