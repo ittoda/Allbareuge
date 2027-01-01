@@ -67,7 +67,7 @@ var PAY=[{id:'sun30',u:49,e:'☀️',pi:0.1,give:{tok:30}},{id:'sun100',u:50,e:'
 function premOn(){return petOpen('chick')}
 function gate(fn,msg){var a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6),r=a+b,o=[r,r+2,r-1].sort(function(){return Math.random()-.5});
   window._gfn=fn;sheet('<h2>🔒 '+GU(52)+'</h2><p class="mut">'+GU(53)+'</p><p class="gnote">'+(msg||t('👪 아이는 혼자 결제할 수 없어요. 보호자가 문제를 풀면 Pi 결제 창이 열리고, 보호자의 Pi 지갑에서 한 번 더 승인해요.'))+'</p><div style="font-size:40px;font-weight:900;text-align:center;margin:10px 0">'+a+' + '+b+' = ?</div><div class="row">'+o.map(function(x){return '<button class="btn '+(x===r?'':'')+'" onclick="'+(x===r?'closeSheet();_gfn()':'closeSheet()')+'">'+x+'</button>'}).join('')+'</div><p class="mut" style="margin-top:10px">'+GU(60)+'</p>')}
-function grant(it){var g=it.give;if(g.tok){if(GR){GR.tok+=g.tok;grSave()}else ls('gtok',(ls('gtok')||0)+g.tok)}if(g.flag)ls('gp_'+g.flag,1);if(g.deco){ls('gdeco',1)}confetti(40);toast(it.e+' '+GU(59));render()}
+function grant(it){var g=it.give;if(g.tok){if(GR){GR.tok+=g.tok;grSave()}else ls('gtok',lsNum('gtok')+g.tok)}if(g.flag)ls('gp_'+g.flag,1);if(g.deco){ls('gdeco',1)}confetti(40);toast(it.e+' '+GU(59));render()}
 function payPi(i){var it=PAY[i];gate(function(){
   if(!(window.Pi&&Pi.createPayment&&window.PAY_API)){toast('π '+GU(54));return}
   try{Pi.createPayment({amount:it.pi,memo:'All Bareuge '+it.id,metadata:{item:it.id}},{
@@ -86,14 +86,14 @@ function stageOf(o){var p=PETS[o.pet],d=o.days,l=0;for(var i=0;i<LVD.length;i++)
 function dayDiff(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
 function grLv(){var d=GR.days,l=0;for(var i=0;i<LVD.length;i++)if(d>=LVD[i])l=i;return l}
 function grEmoji(){var p=PETS[GR.pet],l=grLv();if(GR.days>=365)return p.st[5];return p.st[Math.min(5,Math.floor(l/2))]}
-function grTok(){return GR?GR.tok:(ls('gtok')||0)}
+function grTok(){return GR?GR.tok:lsNum('gtok')}
 function earn(k){var d=today(),e=ls('gearn')||{};if(e.d!==d)e={d:d};if(e[k])return 0;e[k]=1;ls('gearn',e);var n=EARN[k]||1;
-  if(GR){GR.tok+=n;grSave()}else ls('gtok',(ls('gtok')||0)+n);
+  if(GR){GR.tok+=n;grSave()}else ls('gtok',lsNum('gtok')+n);
   setTimeout(function(){toast('☀️ '+GU(33,n))},900);return n}
 function streak(){var ck=(GR&&GR.ck)||ls('gck')||{},n=0,d=new Date(today());if(!ck[today()])d.setDate(d.getDate()-1);while(ck[d.toISOString().slice(0,10)]){n++;d.setDate(d.getDate()-1)}return n}
 function ckMap(){return GR?(GR.ck=GR.ck||{}):(ls('gck')||{})}
 function checkIn(){var d=today(),ck=ckMap();if(ck[d])return;ck[d]=1;if(!GR)ls('gck',ck);var e=ls('gearn')||{};if(e.d!==d)e={d:d};e.ck=1;ls('gearn',e);
-  var b=EARN.ck,s=streak();if(s>0&&s%7===0)b+=5;if(GR){GR.tok+=b;grSave()}else ls('gtok',(ls('gtok')||0)+b);buzz();confetti(18);toast('☀️ '+GU(33,b)+(b>3?' 🎉 '+GU(10):''));render()}
+  var b=EARN.ck,s=streak();if(s>0&&s%7===0)b+=5;if(GR){GR.tok+=b;grSave()}else ls('gtok',lsNum('gtok')+b);buzz();confetti(18);toast('☀️ '+GU(33,b)+(b>3?' 🎉 '+GU(10):''));render()}
 function care(k){var d=today();GR.care=GR.care||{};var c=GR.care[d]||{};if(c[k])return;if(GR.tok<1){toast(GU(16));return}
   GR.tok--;c[k]=1;GR.care[d]=c;var done=c.w&&c.s&&c.l;if(done){GR.days++;GR.last=d}grSave();buzz();
   GR._fx=k;render();setTimeout(function(){GR._fx=null},900);
@@ -193,7 +193,7 @@ function growView(){
   (GR.album&&GR.album.length?'<div class="box"><h2>📸 '+GU(47)+'</h2><div class="gshop">'+GR.album.map(function(a){return '<div class="own"><span>'+a.e+'</span>'+esc(a.n)+'<i>'+a.d+'</i></div>'}).join('')+'</div></div>':'')+
   (GR.days>=365?'<button class="btn s" onclick="go(\'grow\',{pick:1})">🌱 '+GU(32)+'</button>':'')}
 function startGrow(){if(!_gp||!petOpen(_gp)){toast(GU(2));return}if(GRS[_gp]){var k=_gp;_gp=null;grSwitch(k);return}var nm=($('#gname').value||'').trim().replace(/[<>{}\[\]]/g,'')||PNm(_gp);
-  var tok=GR?GR.tok:(ls('gtok')||0),ck=GR?GR.ck:(ls('gck')||{});GR={pet:_gp,name:nm,start:today(),days:0,tok:tok,ck:ck,care:{},own:[],wear:{},lv:0,album:[]};ls('gtok',0);grSave();_gp=null;confetti(30);go('grow')}
+  var tok=GR?GR.tok:lsNum('gtok'),ck=GR?GR.ck:(ls('gck')||{});GR={pet:_gp,name:nm,start:today(),days:0,tok:tok,ck:ck,care:{},own:[],wear:{},lv:0,album:[]};ls('gtok',0);grSave();_gp=null;confetti(30);go('grow')}
 /* 활동하면 햇살 */
 (function(){var w=function(n,k,cond){var f=window[n];window[n]=function(){var r=f.apply(this,arguments);if(!cond||cond())earn(k);return r}};
  w('stamp','stamp');w('makeStory','story');w('mannerNext','manner',function(){return MQ&&MQ.i>=MQ.q.length});

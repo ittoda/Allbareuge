@@ -44,6 +44,7 @@ function fill(tpl,o){return josa(tpl.replace(/\{X\}/g,o.X||'').replace(/\{N\}/g,
 function okKid(k){return k&&typeof k==='object'&&typeof k.name==='string'&&k.name?k:null}  /* 저장된 값이 망가졌으면 버리고 이름부터 다시 받아요 */
 function okSB(s){if(!s||typeof s!=='object'||!Array.isArray(s.stamps)||!Array.isArray(s.missions))return null;s.missions=s.missions.filter(function(m){return typeof m==='string'});s.stamps=s.stamps.filter(function(x){return x&&typeof x==='object'});if(!(s.goal>0))s.goal=10;return s}
 function okGRS(g){if(!g||typeof g!=='object'||Array.isArray(g))return null;Object.keys(g).forEach(function(k){if(!g[k]||typeof g[k]!=='object'||Array.isArray(g[k])||(window.PETS&&!PETS[g[k].pet]))delete g[k]});return g}
+function lsNum(k){var n=Number(ls(k));return n>0&&isFinite(n)?Math.floor(n):0}  /* 숫자 기록(배지·햇살)이 망가졌으면 0으로 */
 function lsArr(k){var a=ls(k);return Array.isArray(a)?a.filter(function(x){return x&&typeof x==='object'}):[]}
 var KID=okKid(ls('kid'));       // {name, av}
 var SB=okSB(ls('sb'));         // 도장판
@@ -103,7 +104,7 @@ function saveKid(){var n=$('#kn').value.trim().replace(/[<>{}\[\]]/g,'');if(!n){
 function homeView(){var s=SB,cnt=s?s.stamps.length:0,goal=s?s.goal:10,ti=todayToonIdx();
   return logo()+greet(t('에헴~ {0}, 오늘도 바르게!',esc(voc(KID.name))),t('잘하면 내가 "옳지옳지~" 해 줄게!'))+
   '<div class="kid"><div class="av">'+avHTML()+'</div><div><div class="nm">'+esc(KID.name)+'</div><div class="sub">'+t('오늘도 바르게, 즐겁게!')+' ✨</div></div><button class="ed ad" onclick="kidAdd()">➕ '+t('추가')+'</button><button class="ed" onclick="go(\'kid\')">✏️ '+t('고치기')+'</button></div>'+kidTabs()+attCard()+
-  bdBanner()+'<button class="card wide" onclick="go(\'manner\')"><div class="wl"><div class="icrow"><span class="ic">🐣</span><span class="icsay">'+t('에헴! 라떼는 말야~')+'</span></div><h3>'+t('아름다운 어린이 되기')+'</h3><p>'+t('꼰둥이 배지 {0}개',ls('mq')||0)+'</p></div><img src="'+IMG.ks_f+'" alt=""><img src="'+IMG.kd_f+'" alt=""></button>'+
+  bdBanner()+'<button class="card wide" onclick="go(\'manner\')"><div class="wl"><div class="icrow"><span class="ic">🐣</span><span class="icsay">'+t('에헴! 라떼는 말야~')+'</span></div><h3>'+t('아름다운 어린이 되기')+'</h3><p>'+t('꼰둥이 배지 {0}개',lsNum('mq'))+'</p></div><img src="'+IMG.ks_f+'" alt=""><img src="'+IMG.kd_f+'" alt=""></button>'+
   growCard()+'<div class="grid">'+
    '<button class="card g" onclick="go(\'stamp\')"><div class="ic"><span class="seal"><b>'+t('참 잘')+'</b><b>'+t('했어요')+'</b></span></div><h3>'+t('칭찬 도장판')+'</h3><p>'+t('약속을 지키면 도장 쾅!')+'<br>'+t('다 모으면 상장 카드')+'</p></button>'+
    '<button class="card p" onclick="go(\'story\')"><div class="ic" style="font-size:52px">📖</div><h3>'+t('내가 만드는 동화')+'</h3><p>'+t('{0}[이/가] 주인공인',esc(KID.name))+'<br>'+t('5분 동화')+'</p></button>'+
@@ -329,7 +330,7 @@ var MQ=null;
 function mannerStart(){var M=C('MANNERS'),idx=M.map(function(_,i){return i}).sort(function(){return Math.random()-.5}).slice(0,5);
   var W=C('W3');MQ={q:idx.map(function(i){var m=M[i],o=[[m[3],1],[m[4],0]];if(W&&W[i])o.push([[W[i],W3E[i]],0]);return {m:m,opts:o.sort(function(){return Math.random()-.5})}}),i:0,ok:0,ans:null};go('manner')}
 function mannerView(){if(!MQ)return hdr('🐣 '+t('아름다운 어린이 되기'))+greet(t('에헴~ 예절 공부 시간이구먼!'),t('5문제 맞히면 꼰둥이 배지를 줄게~'))+
-  '<div class="box"><h2>🏅 '+t('모은 꼰둥이 배지: {0}개',ls('mq')||0)+'</h2><p class="mut" style="margin:0">'+t('식당·화장실·버스·엘리베이터·도서관… 여러 곳의 예절을 배워요')+'</p></div><button class="btn p" onclick="mannerStart()">'+t('시작하기')+' ▶</button>';
+  '<div class="box"><h2>🏅 '+t('모은 꼰둥이 배지: {0}개',lsNum('mq'))+'</h2><p class="mut" style="margin:0">'+t('식당·화장실·버스·엘리베이터·도서관… 여러 곳의 예절을 배워요')+'</p></div><button class="btn p" onclick="mannerStart()">'+t('시작하기')+' ▶</button>';
   var Q=MQ.q[MQ.i];if(!Q)return mannerEnd();var m=Q.m;
   var h=hdr('🐣 '+(MQ.i+1)+' / '+MQ.q.length)+'<div class="mscene"><span class="pl">'+esc(m[1])+'</span><div class="pe">'+m[0]+'</div><h2>'+esc(m[2])+'</h2></div>';
   if(MQ.ans===null){h+=Q.opts.map(function(o,k){return '<button class="opt" onclick="mannerPick('+k+')"><span>'+o[0][1]+'</span>'+esc(o[0][0])+'</button>'}).join('')}
@@ -338,9 +339,9 @@ function mannerView(){if(!MQ)return hdr('🐣 '+t('아름다운 어린이 되기
   return h}
 function mannerPick(k){if(MQ.ans!==null)return;MQ.ans=k;if(MQ.q[MQ.i].opts[k][1]===1){MQ.ok++;buzz()}render()}
 function mannerNext(){MQ.i++;MQ.ans=null;render();window.scrollTo(0,0)}
-function mannerEnd(){var ok=MQ.ok,n=MQ.q.length,full=ok===n;if(!MQ.saved){MQ.saved=1;var lg=lsArr('mqlog');lg.push({d:today(),ok:ok,n:n});ls('mqlog',lg.slice(-200));if(ok>=4){ls('mq',(ls('mq')||0)+1);setTimeout(function(){confetti(36)},200)}}
+function mannerEnd(){var ok=MQ.ok,n=MQ.q.length,full=ok===n;if(!MQ.saved){MQ.saved=1;var lg=lsArr('mqlog');lg.push({d:today(),ok:ok,n:n});ls('mqlog',lg.slice(-200));if(ok>=4){ls('mq',lsNum('mq')+1);setTimeout(function(){confetti(36)},200)}}
   var g=full?greet(t('에헴! 다 맞혔구먼, 라떼보다 낫네!'),t('옳지옳지~ 꼰둥이 배지 받으렴!')):ok>=4?greet(t('에헴, 아깝구먼~'),t('옳지옳지~ 배지 하나 줄게!')):greet(t('에헴~ 괜찮아, 다시 해 보자꾸나!'),t('4개 넘게 맞히면 배지를 줄게~'));
   return hdr('🏅 '+t('예절 퀴즈 결과'))+'<div class="box score"><div class="n">'+ok+'<span style="font-size:26px"> / '+n+'</span></div><div class="stars">'+'⭐'.repeat(ok)+'</div>'+g.replace('class="greet"','class="greet" style="margin-top:12px"')+
-  '<p class="mut">'+t('모은 꼰둥이 배지: {0}개',ls('mq')||0)+'</p></div>'+(ok>0?'<button class="btn y" onclick="quizStamp()"'+(MQ.stamped?' disabled':'')+'>'+(MQ.stamped?'✔ '+t('도장을 받았어요! 도장판에 쾅 🏅'):t('👪 부모님께 보여 주고 도장 받기'))+'</button>':'')+'<button class="btn p" onclick="mannerStart()">🔄 '+t('다시 하기')+'</button><button class="btn w" onclick="MQ=null;go(\'home\')">'+t('처음으로')+'</button>'}
+  '<p class="mut">'+t('모은 꼰둥이 배지: {0}개',lsNum('mq'))+'</p></div>'+(ok>0?'<button class="btn y" onclick="quizStamp()"'+(MQ.stamped?' disabled':'')+'>'+(MQ.stamped?'✔ '+t('도장을 받았어요! 도장판에 쾅 🏅'):t('👪 부모님께 보여 주고 도장 받기'))+'</button>':'')+'<button class="btn p" onclick="mannerStart()">🔄 '+t('다시 하기')+'</button><button class="btn w" onclick="MQ=null;go(\'home\')">'+t('처음으로')+'</button>'}
 
 

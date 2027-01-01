@@ -12,7 +12,7 @@ function bdOpen(){var a=bdAge(),got=bdGot();
    '<button class="btn p" id="bdPlay" onclick="bdSing()">🎵 '+t('생일 노래 듣기')+'</button><p class="mut" style="font-size:11.5px;margin:-4px 0 8px">🔈 '+t('소리가 안 나면 폰 소리(볼륨)를 키워 주세요')+'</p>'+
    (got?'<p class="mut" style="text-align:center">🎁 '+t('생일 선물은 이미 받았어요')+'</p>':'<div class="bdg" id="bdGift"><div style="font-size:44px">🎁</div><b>'+t('생일 선물로 햇살 ☀️ {0}개를 줄게!',BDAY_GIFT)+'</b><button class="btn y" onclick="bdGive()">'+t('선물 받기!')+'</button></div>')+
    '<button class="btn w" onclick="bdStop();closeSheet()">'+t('닫기')+'</button></div>');confetti(40)}
-function bdGive(){if(bdGot())return;ls('bday',today().slice(0,4));if(window.GR){GR.tok+=BDAY_GIFT;grSave()}else ls('gtok',(ls('gtok')||0)+BDAY_GIFT);
+function bdGive(){if(bdGot())return;ls('bday',today().slice(0,4));if(window.GR){GR.tok+=BDAY_GIFT;grSave()}else ls('gtok',lsNum('gtok')+BDAY_GIFT);
   buzz();confetti(60);praise(t('에헴~ 생일 축하하구먼! 한 살 더 멋져졌네!'),'K');var g=$('#bdGift');if(g)g.innerHTML='<div style="font-size:44px">☀️</div><b>'+t('햇살 {0}개를 받았어요! 나의 친구에게 써 보세요',BDAY_GIFT)+'</b>'}
 /* 생일 축하 노래(작곡 1893, 퍼블릭 도메인) — WebAudio로 직접 연주 */
 var _bdUrl=null,_bdAud=null,_bdTm=[];
