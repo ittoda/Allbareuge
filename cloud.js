@@ -1,7 +1,8 @@
 /* ---------- Pi 로그인 · 클라우드 저장 · Pi 결제 ---------- */
 var SYNC_KEYS=['kid','sb','mqlog','grow','grows','gcur','gearn','mq','gtok','gprem','gdeco','gbq','gbqpi','story','gp_plants','gp_animals','gp_sea','gp_space','math','bday','gck'];
 function piTok(){return window.PI_SESSION&&window.PI_SESSION.token}
-function api(u,d){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function api(u,d){var ac=null,tm=null;try{ac=new AbortController();tm=setTimeout(function(){try{ac.abort()}catch(e){}},20000)}catch(e){} /* 서버가 답하지 않으면 20초 뒤 포기해요(멈춤 방지) */
+  return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{}),signal:ac?ac.signal:undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(v){clearTimeout(tm);return v})}
 var _cdT=null,_pulling=false,CLOUD_OK=false,_pullT=null; /* CLOUD_OK: 서버 기록을 확실히 불러온 뒤에만 저장(덮어쓰기 방지) */
 function cloudDirty(){if(_pulling||!piTok()||!CLOUD_OK)return;try{localStorage.setItem('ab_t',JSON.stringify(Date.now()))}catch(e){}clearTimeout(_cdT);_cdT=setTimeout(cloudPush,1500)}
 function cloudPush(){var tk=piTok();if(!tk||!CLOUD_OK)return;var ids=kidIds(),d={_t:ls('t')||Date.now(),kids:ids};SYNC_KEYS.forEach(function(k){(KSH[k]?['']:ids).forEach(function(id){var v=lsOf(k,id);if(v!==null)d[k+(KSH[k]?'':id)]=v})});api('/me',{token:tk,data:d})}
@@ -23,7 +24,7 @@ function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTim
 var _logging=false;
 async function piStart(){if(_logging)return;_logging=true;var b=$('#piStart');if(b){b.disabled=true;b.textContent=LU(12)}
   try{var inPi=/PiBrowser/i.test(navigator.userAgent)||window.top!==window.self;var lp=(inPi&&window.piLogin)?window.piLogin():null;if(lp)window._abSync=1;var s=lp?await withTimeout(lp,12000):null;
-    if(s){api('/ev',{token:s.token,e:'login'});await cloudPull();window._abSync=0;ART=0;attLoad()}
+    if(s){api('/ev',{token:s.token,e:'login'});var pp=cloudPull().then(function(){window._abSync=0;ART=0;try{attLoad()}catch(e){}if(!_logging){try{render()}catch(e){}}},function(){window._abSync=0});await withTimeout(pp,8000)} /* 기록 불러오기가 늦어도 8초 뒤엔 첫 화면으로, 불러오기는 뒤에서 이어가요 */
     else if(lp){lp.then(async function(s2){if(!s2){window._abSync=0;try{render()}catch(e){}return}api('/ev',{token:s2.token,e:'login'});await cloudPull();window._abSync=0;ART=0;try{attLoad()}catch(e){};if(KID&&VIEW==='kid')go('home');else try{render()}catch(e){}}).catch(function(){window._abSync=0;try{render()}catch(e){}})} /* 서버가 늦게 깨어나도 로그인·기록 불러오기를 끝까지 이어가요 */
   }catch(e){window._abSync=0}
   _logging=false;go(KID?'home':'kid')}
@@ -31,7 +32,7 @@ function acctLine(){var s=window.PI_SESSION;return s&&s.username?'<p class="mut"
 /* 실제 Pi 결제 (부모님 확인 뒤) */
 payPi=function(i){var it=PAY[i];gate(async function(){
   if(!window.Pi){toast('π '+GU(54));return}
-  if(!piTok()){await withTimeout(window.piLogin(),12000);if(!piTok()){toast('π '+GU(54));return}await cloudPull()}
+  if(!piTok()){await withTimeout(window.piLogin(),12000);if(!piTok()){toast('π '+GU(54));return}await withTimeout(cloudPull(),8000)}
   var tk=piTok();
   try{Pi.createPayment({amount:it.pi,memo:'All Bareuge: '+it.id,metadata:{item:it.id}},{
     onReadyForServerApproval:function(id){api('/pay/approve',{token:tk,paymentId:id})},
@@ -40,7 +41,7 @@ payPi=function(i){var it=PAY[i];gate(async function(){
 /* 꾸미기 가게 π 아이템 (부모님 확인 뒤 실제 결제 → 서버 확인 → 모든 기기에 복원) */
 bqPay=function(id){var x=BQ_BY[id];if(!x)return;BQTRY[x.s]=id;render();gate(async function(){
   if(!window.Pi){toast('π '+GU(54));return}
-  if(!piTok()){await withTimeout(window.piLogin(),12000);if(!piTok()){toast('π '+GU(54));return}await cloudPull()}
+  if(!piTok()){await withTimeout(window.piLogin(),12000);if(!piTok()){toast('π '+GU(54));return}await withTimeout(cloudPull(),8000)}
   var tk=piTok();
   try{Pi.createPayment({amount:x.pi,memo:'All Bareuge: '+x.id,metadata:{item:x.id}},{
     onReadyForServerApproval:function(pid){api('/pay/approve',{token:tk,paymentId:pid})},
