@@ -229,9 +229,10 @@ label.f{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
 .dy-mic.on{background:#e8364b;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(232,54,75,.18)}}
 .dy-hint{margin:8px 2px 0;font-size:12.5px;color:#7d8a76;line-height:1.5;word-break:keep-all}
-.mops{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mops button{border-radius:20px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 4px 0 rgba(0,0,0,.07)}
-.mops .mi{font-size:34px}.mops b{font-size:17px}.mops small{font-size:11.5px;font-weight:700;color:#556}.mops em{font-style:normal;font-size:11px;color:#889;margin-top:2px}
+.mops .mi{font-size:34px}.mops b{font-size:17px;max-width:100%;text-align:center;overflow-wrap:anywhere;hyphens:auto;line-height:1.2}
+@media (max-width:420px){.mops b{font-size:14px;letter-spacing:-.2px}}.mops small{font-size:11.5px;font-weight:700;color:#556}.mops em{font-style:normal;font-size:11px;color:#889;margin-top:2px}
 .mprog{display:flex;gap:4px;margin:4px 0 14px}.mprog i{flex:1;height:8px;border-radius:6px;background:#e9ece5}.mprog i.ok{background:#5cc93a}.mprog i.no{background:#ff7fa8}.mprog i.cur{background:#ffcf33}
 .mq{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:24px;padding:28px 8px;font-size:46px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.06)}
 .mq b{color:#a06b00}.mbx{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:64px;border:4px dashed #4db8f5;border-radius:16px;color:#4db8f5}
