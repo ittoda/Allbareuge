@@ -44,7 +44,7 @@ function fill(tpl,o){return josa(tpl.replace(/\{X\}/g,o.X||'').replace(/\{N\}/g,
 function okKid(k){return k&&typeof k==='object'&&typeof k.name==='string'&&k.name?k:null}  /* 저장된 값이 망가졌으면 버리고 이름부터 다시 받아요 */
 function okSB(s){if(!s||typeof s!=='object'||!Array.isArray(s.stamps)||!Array.isArray(s.missions))return null;s.missions=s.missions.filter(function(m){return typeof m==='string'});s.stamps=s.stamps.filter(function(x){return x&&typeof x==='object'});if(!(s.goal>0))s.goal=10;return s}
 function okGRS(g){if(!g||typeof g!=='object'||Array.isArray(g))return null;Object.keys(g).forEach(function(k){if(!g[k]||typeof g[k]!=='object'||Array.isArray(g[k])||(window.PETS&&!PETS[g[k].pet]))delete g[k]});return g}
-function lsArr(k){var a=ls(k);return Array.isArray(a)?a:[]}
+function lsArr(k){var a=ls(k);return Array.isArray(a)?a.filter(function(x){return x&&typeof x==='object'}):[]}
 var KID=okKid(ls('kid'));       // {name, av}
 var SB=okSB(ls('sb'));         // 도장판
 var VIEW='cover',SUB={};

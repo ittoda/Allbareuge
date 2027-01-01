@@ -1541,7 +1541,7 @@ function fill(tpl,o){return josa(tpl.replace(/\{X\}/g,o.X||'').replace(/\{N\}/g,
 function okKid(k){return k&&typeof k==='object'&&typeof k.name==='string'&&k.name?k:null}  /* 저장된 값이 망가졌으면 버리고 이름부터 다시 받아요 */
 function okSB(s){if(!s||typeof s!=='object'||!Array.isArray(s.stamps)||!Array.isArray(s.missions))return null;s.missions=s.missions.filter(function(m){return typeof m==='string'});s.stamps=s.stamps.filter(function(x){return x&&typeof x==='object'});if(!(s.goal>0))s.goal=10;return s}
 function okGRS(g){if(!g||typeof g!=='object'||Array.isArray(g))return null;Object.keys(g).forEach(function(k){if(!g[k]||typeof g[k]!=='object'||Array.isArray(g[k])||(window.PETS&&!PETS[g[k].pet]))delete g[k]});return g}
-function lsArr(k){var a=ls(k);return Array.isArray(a)?a:[]}
+function lsArr(k){var a=ls(k);return Array.isArray(a)?a.filter(function(x){return x&&typeof x==='object'}):[]}
 var KID=okKid(ls('kid'));       // {name, av}
 var SB=okSB(ls('sb'));         // 도장판
 var VIEW='cover',SUB={};
@@ -2051,7 +2051,7 @@ function growCard(){var d=today(),ck=GR&&GR.ck&&GR.ck[d],ks=Object.keys(GRS||{})
 /* ---------- 나의 비밀 일기장 (이 폰에만 저장) ---------- */
 var DWTH=[['☀️','맑음'],['⛅','구름 조금'],['☁️','흐림'],['🌧️','비'],['❄️','눈'],['🌬️','바람']];
 var DY=null,REC=null,RECON=false;
-function dyAll(){return ls('diary')||{}}
+function dyAll(){var a=ls('diary'),o={};if(a&&typeof a==='object'&&!Array.isArray(a))Object.keys(a).forEach(function(k){if(/^\d{4}-\d\d-\d\d$/.test(k)&&a[k]&&typeof a[k]==='object')o[k]=a[k]});return o}  /* 저장된 일기 모양이 망가졌으면 그 부분만 빼고 보여 줘요 */
 function dyLoad(d){var a=dyAll()[d];DY={d:d,w:a?a.w:'',t:a?a.t:'',x:a?a.x:''}}
 function dyLocale(){return {ko:'ko-KR',en:'en-US',vi:'vi-VN',id:'id-ID',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',it:'it-IT',tr:'tr-TR',ru:'ru-RU',th:'th-TH',ar:'ar-SA',el:'el-GR',fil:'fil-PH'}[LANG]||'ko-KR'}
 function dyDate(d){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);try{return dt.toLocaleDateString(dyLocale(),{year:'numeric',month:'long',day:'numeric',weekday:'long'})}catch(e){return d}}

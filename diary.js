@@ -1,7 +1,7 @@
 /* ---------- 나의 비밀 일기장 (이 폰에만 저장) ---------- */
 var DWTH=[['☀️','맑음'],['⛅','구름 조금'],['☁️','흐림'],['🌧️','비'],['❄️','눈'],['🌬️','바람']];
 var DY=null,REC=null,RECON=false;
-function dyAll(){return ls('diary')||{}}
+function dyAll(){var a=ls('diary'),o={};if(a&&typeof a==='object'&&!Array.isArray(a))Object.keys(a).forEach(function(k){if(/^\d{4}-\d\d-\d\d$/.test(k)&&a[k]&&typeof a[k]==='object')o[k]=a[k]});return o}  /* 저장된 일기 모양이 망가졌으면 그 부분만 빼고 보여 줘요 */
 function dyLoad(d){var a=dyAll()[d];DY={d:d,w:a?a.w:'',t:a?a.t:'',x:a?a.x:''}}
 function dyLocale(){return {ko:'ko-KR',en:'en-US',vi:'vi-VN',id:'id-ID',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP',es:'es-ES',fr:'fr-FR',de:'de-DE',pt:'pt-BR',it:'it-IT',tr:'tr-TR',ru:'ru-RU',th:'th-TH',ar:'ar-SA',el:'el-GR',fil:'fil-PH'}[LANG]||'ko-KR'}
 function dyDate(d){var p=d.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);try{return dt.toLocaleDateString(dyLocale(),{year:'numeric',month:'long',day:'numeric',weekday:'long'})}catch(e){return d}}
